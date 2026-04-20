@@ -294,40 +294,4 @@ class SouthAfricaCropType(RasterDataset):
         Raises:
             RGBBandsMissingError: If *bands* does not include all RGB bands.
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        image = sample['image'][rgb_indices].permute(1, 2, 0)
-        image = (image - image.min()) / (image.max() - image.min())
-
-        mask = sample['mask'].squeeze()
-        ncols = 2
-
-        showing_prediction = 'prediction' in sample
-        if showing_prediction:
-            pred = sample['prediction'].squeeze()
-            ncols += 1
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(ncols * 4, 4))
-        axs[0].imshow(image)
-        axs[0].axis('off')
-        axs[1].imshow(self.ordinal_cmap[mask], interpolation='none')
-        axs[1].axis('off')
-        if show_titles:
-            axs[0].set_title('Image')
-            axs[1].set_title('Mask')
-
-        if showing_prediction:
-            axs[2].imshow(pred)
-            axs[2].axis('off')
-            if show_titles:
-                axs[2].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

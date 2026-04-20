@@ -296,42 +296,7 @@ class MoCoTask(BaseTask):
         Returns:
             Optimizer and learning rate scheduler.
         """
-        if self.hparams['version'] == 3:
-            optimizer: Optimizer = AdamW(
-                params=self.parameters(),
-                lr=self.hparams['lr'],
-                weight_decay=self.hparams['weight_decay'],
-            )
-            warmup_epochs = 40
-            max_epochs = 200
-            if self.trainer and self.trainer.max_epochs:
-                max_epochs = self.trainer.max_epochs
-            scheduler: LRScheduler = SequentialLR(
-                optimizer,
-                schedulers=[
-                    LinearLR(
-                        optimizer,
-                        start_factor=1 / warmup_epochs,
-                        total_iters=warmup_epochs,
-                    ),
-                    CosineAnnealingLR(optimizer, T_max=max_epochs),
-                ],
-                milestones=[warmup_epochs],
-            )
-        else:
-            optimizer = SGD(
-                params=self.parameters(),
-                lr=self.hparams['lr'],
-                momentum=self.hparams['momentum'],
-                weight_decay=self.hparams['weight_decay'],
-            )
-            scheduler = MultiStepLR(
-                optimizer=optimizer, milestones=self.hparams['schedule']
-            )
-        return {
-            'optimizer': optimizer,
-            'lr_scheduler': {'scheduler': scheduler, 'monitor': self.monitor},
-        }
+        pass
 
     def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
         """Forward pass of the model.
@@ -342,13 +307,7 @@ class MoCoTask(BaseTask):
         Returns:
             Output of the model and backbone
         """
-        h: Tensor = self.backbone(x)
-        q = h
-        if self.hparams['version'] > 1:
-            q = self.projection_head(q)
-        if self.hparams['version'] == 3:
-            q = self.prediction_head(q)
-        return q, h
+        pass
 
     def forward_momentum(self, x: Tensor) -> Tensor:
         """Forward pass of the momentum model.
@@ -359,10 +318,7 @@ class MoCoTask(BaseTask):
         Returns:
             Output from the momentum model.
         """
-        k: Tensor = self.backbone_momentum(x)
-        if self.hparams['version'] > 1:
-            k = self.projection_head_momentum(k)
-        return k
+        pass
 
     def training_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -377,61 +333,7 @@ class MoCoTask(BaseTask):
         Returns:
             The loss tensor.
         """
-        x = batch['image']
-        batch_size = x.shape[0]
-
-        in_channels = self.hparams['in_channels']
-        assert x.size(1) == in_channels or x.size(1) == 2 * in_channels
-
-        if x.size(1) == in_channels:
-            x1 = x
-            x2 = x
-        else:
-            x1 = x[:, :in_channels]
-            x2 = x[:, in_channels:]
-
-        with torch.no_grad():
-            x1 = self.augmentation1(x1)
-            x2 = self.augmentation2(x2)
-
-        m = self.hparams['moco_momentum']
-        if self.hparams['version'] == 1:
-            q, h1 = self.forward(x1)
-            with torch.no_grad():
-                update_momentum(self.backbone, self.backbone_momentum, m)
-                k = self.forward_momentum(x2)
-            loss: Tensor = self.criterion(q, k)
-        elif self.hparams['version'] == 2:
-            q, h1 = self.forward(x1)
-            with torch.no_grad():
-                update_momentum(self.backbone, self.backbone_momentum, m)
-                update_momentum(self.projection_head, self.projection_head_momentum, m)
-                k = self.forward_momentum(x2)
-            loss = self.criterion(q, k)
-        if self.hparams['version'] == 3:
-            max_steps = self.trainer.max_epochs or 200
-            m = cosine_schedule(self.current_epoch, max_steps, m, 1)
-            q1, h1 = self.forward(x1)
-            q2, _ = self.forward(x2)
-            with torch.no_grad():
-                update_momentum(self.backbone, self.backbone_momentum, m)
-                update_momentum(self.projection_head, self.projection_head_momentum, m)
-                k1 = self.forward_momentum(x1)
-                k2 = self.forward_momentum(x2)
-            loss = self.criterion(q1, k2) + self.criterion(q2, k1)
-
-        # Calculate the mean normalized standard deviation over features dimensions.
-        # If this is << 1 / sqrt(h1.shape[1]), then the model is not learning anything.
-        output = h1.detach()
-        output = F.normalize(output, dim=1)
-        output_std = torch.std(output, dim=0)
-        output_std = torch.mean(output_std, dim=0)
-        self.avg_output_std = 0.9 * self.avg_output_std + (1 - 0.9) * output_std.item()
-
-        self.log('train_ssl_std', self.avg_output_std, batch_size=batch_size)
-        self.log('train_loss', loss, batch_size=batch_size)
-
-        return loss
+        pass
 
     def validation_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0

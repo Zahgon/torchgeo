@@ -404,34 +404,7 @@ class OpenAerialMap(RasterDataset):
             tiles_url: URL template for tiles
             tile: mercantile tile to download
         """
-        root = cast(str | os.PathLike[str], self.paths)
-
-        url = (
-            tiles_url.replace('{z}', str(tile.z))
-            .replace('{x}', str(tile.x))
-            .replace('{y}', str(tile.y))
-        )
-        url += f'@{int(self.tile_size / 256)}x'  # resolution of tile changes based on tile size
-        url += '?assets=visual'
-        filename = f'OAM-{tile.x}-{tile.y}-{tile.z}.tif'
-        filepath = os.path.join(root, filename)
-
-        try:
-            response = requests.get(url, headers={'User-Agent': 'torchgeo'}, timeout=30)
-            if response.status_code != 200:
-                warnings.warn(
-                    f'Failed to download tile {tile}: HTTP {response.status_code}',
-                    UserWarning,
-                )
-                return
-
-            with open(filepath, 'wb') as f:
-                f.write(response.content)
-
-            self._georeference_tile(filepath, tile)
-
-        except (requests.RequestException, OSError) as e:
-            warnings.warn(f'Error downloading tile {tile}: {e}', UserWarning)
+        pass
 
     def _georeference_tile(self, filepath: str, tile: TileUtils.Tile) -> None:
         """Add georeferencing metadata to a downloaded tile.
@@ -443,31 +416,7 @@ class OpenAerialMap(RasterDataset):
             filepath: path to tile file
             tile: mercantile tile for calculating bounds
         """
-        bounds = TileUtils.bounds(tile)
-        try:
-            with rasterio.open(filepath, 'r+') as dataset:
-                dataset.transform = from_bounds(
-                    bounds.west,
-                    bounds.south,
-                    bounds.east,
-                    bounds.north,
-                    dataset.width,
-                    dataset.height,
-                )
-                dataset.crs = CRS.from_epsg(4326)
-                dataset.update_tags(
-                    ns='rio_georeference',
-                    georeferencing_applied='True',
-                    tile_x=str(tile.x),
-                    tile_y=str(tile.y),
-                    tile_z=str(tile.z),
-                )
-        except rasterio.errors.RasterioIOError:
-            warnings.warn(
-                f'Could not georeference {filepath}. Not a valid raster file.',
-                UserWarning,
-                stacklevel=2,
-            )
+        pass
 
     def plot(
         self, sample: Sample, show_titles: bool = True, suptitle: str | None = None
@@ -482,22 +431,4 @@ class OpenAerialMap(RasterDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        image = sample['image']
-        #  C, H, W -> H, W, C
-        rgb = image[0:3, :, :].permute(1, 2, 0)
-
-        if rgb.is_floating_point() and rgb.max() > 1:
-            rgb = rgb / 255.0
-            rgb = rgb.clamp(0, 1)
-
-        fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(4, 4))
-        ax.imshow(rgb)
-        ax.axis('off')
-
-        if show_titles:
-            ax.set_title('Image')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

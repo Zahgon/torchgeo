@@ -29,8 +29,7 @@ class IOBenchTask(BaseTask):
         Returns:
             Optimizer.
         """
-        optimizer = SGD([torch.tensor(0.0, requires_grad=True)], lr=0)
-        return {'optimizer': optimizer}
+        pass
 
     def training_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -45,7 +44,7 @@ class IOBenchTask(BaseTask):
         Returns:
             Zero.
         """
-        return torch.tensor(0.0, requires_grad=True)
+        pass
 
     def validation_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0

@@ -82,28 +82,7 @@ class FarSeg(Module):
         Returns:
             output prediction
         """
-        x = self.backbone.conv1(x)
-        x = self.backbone.bn1(x)
-        x = self.backbone.relu(x)
-        x = self.backbone.maxpool(x)
-
-        c2 = self.backbone.layer1(x)
-        c3 = self.backbone.layer2(c2)
-        c4 = self.backbone.layer3(c3)
-        c5 = self.backbone.layer4(c4)
-        features = [c2, c3, c4, c5]
-
-        coarsest_features = features[-1]
-        scene_embedding = F.adaptive_avg_pool2d(coarsest_features, 1)
-        fpn_features = self.fpn(
-            OrderedDict({f'c{i + 2}': features[i] for i in range(4)})
-        )
-        features = [v for k, v in fpn_features.items()]
-        features = self.fsr(scene_embedding, features)
-
-        logit = self.decoder(features)
-
-        return cast(Tensor, logit)
+        pass
 
 
 class _FSRelation(Module):
@@ -153,21 +132,7 @@ class _FSRelation(Module):
 
     def forward(self, scene_feature: Tensor, features: list[Tensor]) -> list[Tensor]:
         """Forward pass of the model."""
-        # [N, C, H, W]
-        content_feats = [
-            c_en(p_feat) for c_en, p_feat in zip(self.content_encoders, features)
-        ]
-        scene_feats = [op(scene_feature) for op in self.scene_encoder]
-        relations = [
-            self.normalizer((sf * cf).sum(dim=1, keepdim=True))
-            for sf, cf in zip(scene_feats, content_feats)
-        ]
-
-        p_feats = [op(p_feat) for op, p_feat in zip(self.feature_reencoders, features)]
-
-        refined_feats = [r * p for r, p in zip(relations, p_feats)]
-
-        return refined_feats
+        pass
 
 
 class _LightWeightDecoder(Module):
@@ -231,12 +196,4 @@ class _LightWeightDecoder(Module):
 
     def forward(self, features: list[Tensor]) -> Tensor:
         """Forward pass of the model."""
-        inner_feat_list = []
-        for idx, block in enumerate(self.blocks):
-            decoder_feat = block(features[idx])
-            inner_feat_list.append(decoder_feat)
-
-        out_feat = sum(inner_feat_list) / len(inner_feat_list)
-        out_feat = self.classifier(out_feat)
-
-        return cast(Tensor, out_feat)
+        pass

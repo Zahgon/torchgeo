@@ -49,14 +49,7 @@ class QRLoss(Module):
         .. versionadded:: 0.8
            The *eps* parameter.
         """
-        q = probs
-        q_bar = q.mean(dim=(0, 2, 3))
-        qbar_log_S = (q_bar * torch.log(q_bar + self.eps)).sum()
-
-        q_log_p = torch.einsum('bcxy,bcxy->bxy', q, torch.log(target + self.eps)).mean()
-
-        loss = qbar_log_S - q_log_p
-        return loss
+        pass
 
 
 class RQLoss(Module):
@@ -94,16 +87,4 @@ class RQLoss(Module):
         Returns:
             qr loss
         """
-        q = probs
-
-        # manually normalize due to https://github.com/pytorch/pytorch/issues/70100
-        z = q / q.norm(p=1, dim=(0, 2, 3), keepdim=True).clamp_min(self.eps).expand_as(
-            q
-        )
-        r = F.normalize(z * target, p=1, dim=1)
-
-        loss = torch.einsum(
-            'bcxy,bcxy->bxy', r, torch.log(r + self.eps) - torch.log(q + self.eps)
-        ).mean()
-
-        return loss
+        pass

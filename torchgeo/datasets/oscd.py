@@ -307,60 +307,7 @@ class OSCD(NonGeoDataset):
         Raises:
             RGBBandsMissingError: If *bands* does not include all RGB bands.
         """
-        if alpha is not None:
-            warnings.warn(
-                'The alpha parameter is deprecated and has no effect.',
-                DeprecationWarning,
-                stacklevel=2,
-            )
-
-        try:
-            rgb_indices = [self.bands.index(band) for band in self.rgb_bands]
-        except ValueError as e:
-            raise RGBBandsMissingError() from e
-
-        def to_rgb(img: Tensor) -> Tensor:
-            rgb = img[rgb_indices].float()
-            return quantile_normalization(rgb).permute(1, 2, 0)
-
-        ncols = 3
-        if 'prediction' in sample:
-            ncols = 4
-
-        image1 = to_rgb(sample['image'][0])
-        image2 = to_rgb(sample['image'][1])
-        mask = sample['mask'][0]
-
-        h, w = image1.shape[:2]
-        fig, axs = plt.subplots(
-            1, ncols, figsize=(ncols * 5, 5 * h / w), layout='constrained'
-        )
-        axs[0].imshow(image1)
-        axs[1].imshow(image2)
-        axs[2].imshow(mask, cmap='gray', interpolation='none', vmin=0, vmax=1)
-        if ncols == 4:
-            axs[3].imshow(
-                sample['prediction'][0],
-                cmap='gray',
-                interpolation='none',
-                vmin=0,
-                vmax=1,
-            )
-
-        for ax in axs:
-            ax.axis('off')
-
-        if show_titles:
-            axs[0].set_title('Pre-change (T1)')
-            axs[1].set_title('Post-change (T2)')
-            axs[2].set_title('Ground Truth')
-            if ncols == 4:
-                axs[3].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass
 
 
 class OSCD100(OSCD):

@@ -85,8 +85,7 @@ class BaseDataModule(LightningDataModule):
         to avoid corrupted data. This method should not set state since it is not called
         on every device, use ``setup`` instead.
         """
-        if self.kwargs.get('download', False):
-            self.dataset_class(**self.kwargs)
+        pass
 
     def _valid_attribute(self, *args: str) -> Any:
         """Find a valid attribute with length > 0.
@@ -100,20 +99,7 @@ class BaseDataModule(LightningDataModule):
         Raises:
             MisconfigurationException: If no attribute is defined, or has length 0.
         """
-        for arg in args:
-            obj = getattr(self, arg)
-
-            if obj is None:
-                continue
-
-            if not obj:
-                msg = f'{self.__class__.__name__}.{arg} has length 0.'
-                raise MisconfigurationException(msg)
-
-            return obj
-
-        msg = f'{self.__class__.__name__}.setup must define one of {args}.'
-        raise MisconfigurationException(msg)
+        pass
 
     def on_after_batch_transfer(self, batch: Sample, dataloader_idx: int) -> Sample:
         """Apply batch augmentations to the batch after it is transferred to the device.
@@ -125,20 +111,7 @@ class BaseDataModule(LightningDataModule):
         Returns:
             A batch of data.
         """
-        if self.trainer:
-            if self.trainer.training:
-                split = 'train'
-            elif self.trainer.validating or self.trainer.sanity_checking:
-                split = 'val'
-            elif self.trainer.testing:
-                split = 'test'
-            elif self.trainer.predicting:
-                split = 'predict'
-
-            aug = self._valid_attribute(f'{split}_aug', 'aug')
-            batch = aug(batch)
-
-        return batch
+        pass
 
     def plot(self, *args: Any, **kwargs: Any) -> Figure | None:
         """Run the plot method of the validation dataset if one exists.
@@ -153,14 +126,7 @@ class BaseDataModule(LightningDataModule):
         Returns:
             A matplotlib Figure with the image, ground truth, and predictions.
         """
-        fig: Figure | None = None
-        dataset = self.dataset or self.val_dataset
-        if isinstance(dataset, Subset):
-            dataset = dataset.dataset
-        if dataset is not None:
-            if hasattr(dataset, 'plot'):
-                fig = dataset.plot(*args, **kwargs)  # ty: ignore[call-non-callable]
-        return fig
+        pass
 
 
 class GeoDataModule(BaseDataModule):
@@ -220,39 +186,7 @@ class GeoDataModule(BaseDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit']:
-            self.train_dataset = cast(
-                GeoDataset,
-                self.dataset_class(
-                    split='train',  # ty: ignore[unknown-argument]
-                    **self.kwargs,
-                ),
-            )
-            self.train_batch_sampler = RandomBatchGeoSampler(
-                self.train_dataset, self.patch_size, self.batch_size, self.length
-            )
-        if stage in ['fit', 'validate']:
-            self.val_dataset = cast(
-                GeoDataset,
-                self.dataset_class(
-                    split='val',  # ty: ignore[unknown-argument]
-                    **self.kwargs,
-                ),
-            )
-            self.val_sampler = GridGeoSampler(
-                self.val_dataset, self.patch_size, self.patch_size
-            )
-        if stage in ['test']:
-            self.test_dataset = cast(
-                GeoDataset,
-                self.dataset_class(
-                    split='test',  # ty: ignore[unknown-argument]
-                    **self.kwargs,
-                ),
-            )
-            self.test_sampler = GridGeoSampler(
-                self.test_dataset, self.patch_size, self.patch_size
-            )
+        pass
 
     def _dataloader_factory(self, split: str) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders.
@@ -267,30 +201,7 @@ class GeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset or sampler, or if the dataset or sampler has length 0.
         """
-        dataset = self._valid_attribute(f'{split}_dataset', 'dataset')
-        sampler = self._valid_attribute(
-            f'{split}_batch_sampler', f'{split}_sampler', 'batch_sampler', 'sampler'
-        )
-        batch_size = self._valid_attribute(f'{split}_batch_size', 'batch_size')
-
-        if isinstance(sampler, BatchGeoSampler):
-            batch_size = 1
-            batch_sampler = sampler
-            sampler = None
-        else:
-            batch_sampler = None
-
-        return DataLoader(
-            dataset=dataset,
-            batch_size=batch_size,
-            sampler=sampler,
-            batch_sampler=batch_sampler,
-            num_workers=self.num_workers,
-            collate_fn=self.collate_fn,
-            # drop_last is incompatible with batch sampler
-            drop_last=split == 'train' and batch_sampler is None,
-            persistent_workers=self.num_workers > 0,
-        )
+        pass
 
     def train_dataloader(self) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders for training.
@@ -302,7 +213,7 @@ class GeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset or sampler, or if the dataset or sampler has length 0.
         """
-        return self._dataloader_factory('train')
+        pass
 
     def val_dataloader(self) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders for validation.
@@ -314,7 +225,7 @@ class GeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset or sampler, or if the dataset or sampler has length 0.
         """
-        return self._dataloader_factory('val')
+        pass
 
     def test_dataloader(self) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders for testing.
@@ -326,7 +237,7 @@ class GeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset or sampler, or if the dataset or sampler has length 0.
         """
-        return self._dataloader_factory('test')
+        pass
 
     def predict_dataloader(self) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders for prediction.
@@ -338,7 +249,7 @@ class GeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset or sampler, or if the dataset or sampler has length 0.
         """
-        return self._dataloader_factory('predict')
+        pass
 
 
 class NonGeoDataModule(BaseDataModule):
@@ -377,21 +288,7 @@ class NonGeoDataModule(BaseDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit']:
-            self.train_dataset = self.dataset_class(
-                split='train',  # ty: ignore[unknown-argument]
-                **self.kwargs,
-            )
-        if stage in ['fit', 'validate']:
-            self.val_dataset = self.dataset_class(
-                split='val',  # ty: ignore[unknown-argument]
-                **self.kwargs,
-            )
-        if stage in ['test']:
-            self.test_dataset = self.dataset_class(
-                split='test',  # ty: ignore[unknown-argument]
-                **self.kwargs,
-            )
+        pass
 
     def _dataloader_factory(self, split: str) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders.
@@ -406,17 +303,7 @@ class NonGeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset or sampler, or if the dataset or sampler has length 0.
         """
-        dataset = self._valid_attribute(f'{split}_dataset', 'dataset')
-        batch_size = self._valid_attribute(f'{split}_batch_size', 'batch_size')
-        return DataLoader(
-            dataset=dataset,
-            batch_size=batch_size,
-            shuffle=split == 'train',
-            num_workers=self.num_workers,
-            collate_fn=self.collate_fn,
-            drop_last=split == 'train',
-            persistent_workers=self.num_workers > 0,
-        )
+        pass
 
     def train_dataloader(self) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders for training.
@@ -428,7 +315,7 @@ class NonGeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset, or if the dataset has length 0.
         """
-        return self._dataloader_factory('train')
+        pass
 
     def val_dataloader(self) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders for validation.
@@ -440,7 +327,7 @@ class NonGeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset, or if the dataset has length 0.
         """
-        return self._dataloader_factory('val')
+        pass
 
     def test_dataloader(self) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders for testing.
@@ -452,7 +339,7 @@ class NonGeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset, or if the dataset has length 0.
         """
-        return self._dataloader_factory('test')
+        pass
 
     def predict_dataloader(self) -> DataLoader[Sample]:
         """Implement one or more PyTorch DataLoaders for prediction.
@@ -464,4 +351,4 @@ class NonGeoDataModule(BaseDataModule):
             MisconfigurationException: If :meth:`setup` does not define a
                 dataset, or if the dataset has length 0.
         """
-        return self._dataloader_factory('predict')
+        pass

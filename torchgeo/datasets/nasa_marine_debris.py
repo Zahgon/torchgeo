@@ -153,40 +153,4 @@ class NASAMarineDebris(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        ncols = 1
-
-        sample['image'] = sample['image'].byte()
-        image = sample['image']
-        if 'bbox_xyxy' in sample and len(sample['bbox_xyxy']):
-            image = draw_bounding_boxes(
-                image=sample['image'], boxes=sample['bbox_xyxy']
-            )
-        image_arr = image.permute((1, 2, 0)).numpy()
-
-        if 'prediction_bbox_xyxy' in sample and len(sample['prediction_bbox_xyxy']):
-            ncols += 1
-            preds = draw_bounding_boxes(
-                image=sample['image'], boxes=sample['prediction_bbox_xyxy']
-            )
-            preds_arr = preds.permute((1, 2, 0)).numpy()
-
-        fig, axs = plt.subplots(ncols=ncols, figsize=(ncols * 10, 10))
-        if ncols < 2:
-            axs.imshow(image_arr)
-            axs.axis('off')
-            if show_titles:
-                axs.set_title('Ground Truth')
-        else:
-            axs[0].imshow(image_arr)
-            axs[0].axis('off')
-            axs[1].imshow(preds_arr)
-            axs[1].axis('off')
-
-            if show_titles:
-                axs[0].set_title('Ground Truth')
-                axs[1].set_title('Predictions')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

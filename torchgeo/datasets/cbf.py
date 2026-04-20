@@ -144,31 +144,4 @@ class CanadianBuildingFootprints(VectorDataset):
             Method now takes a sample dict, not a Tensor. Additionally, it is possible
             to show subplot titles and/or use a custom suptitle.
         """
-        image = sample['mask'].squeeze(0)
-        ncols = 1
-
-        showing_prediction = 'prediction' in sample
-        if showing_prediction:
-            pred = sample['prediction'].squeeze(0)
-            ncols = 2
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(4, 4))
-
-        if showing_prediction:
-            axs[0].imshow(image)
-            axs[0].axis('off')
-            axs[1].imshow(pred)
-            axs[1].axis('off')
-            if show_titles:
-                axs[0].set_title('Mask')
-                axs[1].set_title('Prediction')
-        else:
-            axs.imshow(image)
-            axs.axis('off')
-            if show_titles:
-                axs.set_title('Mask')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

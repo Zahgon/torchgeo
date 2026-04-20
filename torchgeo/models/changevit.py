@@ -63,13 +63,7 @@ class DetailCaptureModule(Module):
         Returns:
             Tuple of features at 1/2, 1/4, and 1/8 scales with 64, 128, 256 channels
         """
-        features = self.backbone(x)
-
-        c2 = self.proj1(features[0])
-        c3 = self.proj2(features[1])
-        c4 = self.proj3(features[2])
-
-        return c2, c3, c4
+        pass
 
 
 class FeatureInjector(Module):
@@ -125,27 +119,7 @@ class FeatureInjector(Module):
         Returns:
             Enhanced ViT features [B, N, D]
         """
-        _b, n, _d = vit_feats.shape
-        enhanced_feats = [vit_feats]
-
-        patch_grid_size = int(n**0.5)
-        target_spatial = (patch_grid_size, patch_grid_size)
-
-        for i, (detail_feat, cross_attn, proj) in enumerate(
-            zip(detail_feats, self.cross_attns, self.detail_projs)
-        ):
-            detail_aligned = F.adaptive_avg_pool2d(detail_feat, target_spatial)
-            detail_flat = detail_aligned.flatten(2).transpose(1, 2)
-            detail_proj = proj(detail_flat)
-
-            enhanced_feat, _ = cross_attn(
-                query=vit_feats, key=detail_proj, value=detail_proj
-            )
-            enhanced_feats.append(enhanced_feat)
-
-        fused = torch.cat(enhanced_feats, dim=-1)
-        result: Tensor = self.fusion(fused)
-        return result
+        pass
 
 
 class ChangeViTDecoder(Module):
@@ -203,17 +177,7 @@ class ChangeViTDecoder(Module):
         Returns:
             Tuple of bidirectional change predictions (logits)
         """
-        batch_size = bi_feature.size(0)
-
-        t1t2 = torch.cat([bi_feature[:, 0], bi_feature[:, 1]], dim=1)
-        t2t1 = torch.cat([bi_feature[:, 1], bi_feature[:, 0]], dim=1)
-
-        features = self.convs(torch.cat([t1t2, t2t1], dim=0))
-        logits = self.head(features)
-
-        c12, c21 = torch.split(logits, batch_size, dim=0)
-
-        return c12, c21
+        pass
 
 
 class ChangeViT(Module):
@@ -289,52 +253,4 @@ class ChangeViT(Module):
         Returns:
             Change detection logits [B, 1, H, W]
         """
-        _b, _t, _c, h, w = x.shape
-
-        x_t1 = x[:, 0]
-        x_t2 = x[:, 1]
-        x_concat = rearrange(x, 'b t c h w -> b (t c) h w')
-
-        vit_features_t1 = self.encoder.forward_features(x_t1)
-        vit_features_t2 = self.encoder.forward_features(x_t2)
-
-        detail_features = self.detail_capture(x_concat)
-
-        patch_size_attr = self.encoder.patch_embed.patch_size
-        patch_size = (
-            patch_size_attr[0]
-            if isinstance(patch_size_attr, tuple)
-            else patch_size_attr
-        )
-
-        h_patch, w_patch = h // patch_size, w // patch_size
-        num_patch_tokens = h_patch * w_patch
-
-        patch_features_t1 = vit_features_t1[:, 1 : 1 + num_patch_tokens]
-        patch_features_t2 = vit_features_t2[:, 1 : 1 + num_patch_tokens]
-
-        vit_features_stacked = torch.stack(
-            [patch_features_t1, patch_features_t2], dim=1
-        )
-
-        enhanced_features_list = []
-        for t_idx in range(2):
-            enhanced_feat = self.feature_injector(
-                vit_features_stacked[:, t_idx], detail_features
-            )
-            enhanced_features_list.append(enhanced_feat)
-
-        enhanced_features_tensor = torch.stack(enhanced_features_list, dim=1)
-
-        enhanced_spatial = rearrange(
-            enhanced_features_tensor, 'b t (h w) d -> b t d h w', h=h_patch, w=w_patch
-        )
-
-        c12, _c21 = self.decoder(enhanced_spatial)
-
-        target_size = (x.shape[-2], x.shape[-1])
-        change_logits: Tensor = F.interpolate(
-            c12, size=target_size, mode='bilinear', align_corners=False
-        )
-
-        return change_logits
+        pass

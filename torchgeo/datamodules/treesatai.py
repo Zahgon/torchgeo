@@ -107,15 +107,7 @@ class TreeSatAIDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        # Convert 90-10 train-test split to 80-10-10 train-val-test split
-        train_val_dataset = TreeSatAI(split='train', **self.kwargs)
-        self.test_dataset = TreeSatAI(split='test', **self.kwargs)
-        generator = torch.Generator().manual_seed(0)
-        self.train_dataset, self.val_dataset = random_split(
-            train_val_dataset,
-            [len(train_val_dataset) - len(self.test_dataset), len(self.test_dataset)],
-            generator=generator,
-        )
+        pass
 
     def on_after_batch_transfer(self, batch: Sample, dataloader_idx: int) -> Sample:
         """Apply batch augmentations to the batch after it is transferred to the device.
@@ -127,14 +119,4 @@ class TreeSatAIDataModule(NonGeoDataModule):
         Returns:
             A batch of data.
         """
-        batch = super().on_after_batch_transfer(batch, dataloader_idx)
-
-        images = []
-        for sensor in self.sensors:
-            aug = K.Normalize(mean=means[sensor], std=stds[sensor], keepdim=True)
-            batch[f'image_{sensor}'] = aug(batch[f'image_{sensor}'])
-            images.append(batch[f'image_{sensor}'])
-
-        batch['image'] = torch.cat(images, dim=1)
-
-        return batch
+        pass

@@ -210,24 +210,4 @@ class SustainBenchCropYield(NonGeoDataset):
             a matplotlib Figure with the rendered sample
 
         """
-        image, label = sample['image'], sample['label'].item()
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction = sample['prediction'].item()
-
-        fig, ax = plt.subplots(1, 1, figsize=(10, 10))
-
-        ax.imshow(image.permute(1, 2, 0)[:, :, band_idx])
-        ax.axis('off')
-
-        if show_titles:
-            title = f'Label: {label:.3f}'
-            if showing_predictions:
-                title += f'\nPrediction: {prediction:.3f}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

@@ -67,11 +67,4 @@ class PatternNetDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        dataset = PatternNet(**self.kwargs)
-
-        generator = torch.Generator().manual_seed(0)
-        train_spilt_pct = 1 - self.val_split_pct - self.test_split_pct
-        lengths = [train_spilt_pct, self.val_split_pct, self.test_split_pct]
-        self.train_dataset, self.val_dataset, self.test_dataset = random_split(
-            dataset, lengths, generator
-        )
+        pass

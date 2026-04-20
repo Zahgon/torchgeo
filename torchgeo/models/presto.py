@@ -256,15 +256,7 @@ class Encoder(nn.Module):
         Returns:
             Tensor of shape [batch, 3] containing Cartesian coordinates (x, y, z).
         """
-        with torch.no_grad():
-            # an embedding is calculated for all timesteps. This is then expanded
-            # for each timestep in the sequence
-            latlon_radians = latlons * math.pi / 180
-            lats, lons = latlon_radians[:, 0], latlon_radians[:, 1]
-            x = torch.cos(lats) * torch.cos(lons)
-            y = torch.cos(lats) * torch.sin(lons)
-            z = torch.sin(lats)
-        return torch.stack([x, y, z], dim=-1)
+        pass
 
     @staticmethod
     def mask_tokens(
@@ -279,30 +271,7 @@ class Encoder(nn.Module):
         Returns:
             The masked tensor, kept indices, and removed indices.
         """
-        summed = mask.sum(
-            dim=(1, 2)
-        )  # summed tells me the number of masked elements per batch idx
-        assert summed.max() == summed.min(), f'{summed.max()}, {summed.min()}'
-
-        batch_size = x.shape[0]
-        removed_elements_per_batch = int(summed.max() / mask.shape[2])
-        kept_elements_per_batch = x.shape[1] - removed_elements_per_batch
-        embedding_dim = x.shape[-1]
-
-        # we want the mask to just be the indices of the masked tokens
-        indices = repeat(
-            torch.arange(0, x.shape[1]).long().to(x.device), 'd -> b d', b=x.shape[0]
-        )
-
-        x = x[~mask.bool()].view(batch_size, kept_elements_per_batch, embedding_dim)
-
-        mask = mask[:, :, 0]
-        kept_indices = indices[~mask.bool()].view(batch_size, kept_elements_per_batch)
-        removed_indices = indices[mask.bool()].view(
-            batch_size, removed_elements_per_batch
-        )
-
-        return x, kept_indices, removed_indices
+        pass
 
     def forward(
         self,
@@ -324,97 +293,7 @@ class Encoder(nn.Module):
         Returns:
             Tuple containing the encoded tensor, kept indices, and removed indices.
         """
-        device = x.device
-
-        if mask is None:
-            mask = torch.zeros_like(x, device=x.device).to(x.dtype)
-        else:
-            mask = mask.to(device=x.device).to(x.dtype)
-
-        months = month_to_tensor(month, x.shape[0], x.shape[1], device)
-        month_embedding = self.month_embed(months)
-        positional_embedding = repeat(
-            self.pos_embed[:, : x.shape[1], :],
-            'b t d -> (repeat b) t d',
-            repeat=x.shape[0],
-        )
-
-        # we assume the number of masked patches is the same
-        # for all items in the batch. Otherwise things become a headache
-        all_tokens, all_masks = [], []
-
-        for channel_group, channel_idxs in self.band_groups.items():
-            tokens = self.eo_patch_embed[channel_group](x[:, :, channel_idxs])
-            channel_embedding = self.channel_embed(
-                torch.tensor(self.band_group_to_idx[channel_group]).long().to(device)
-            )
-            channel_embedding = repeat(
-                channel_embedding, 'd -> b t d', b=x.shape[0], t=x.shape[1]
-            )
-            if channel_group == 'SRTM':
-                # for SRTM, we reduce it to a single token instead of
-                # a token per timestep
-                channel_wise_positional_embedding = torch.cat(
-                    (
-                        torch.zeros_like(month_embedding[:, 0:1]),
-                        channel_embedding[:, 0:1],
-                        torch.zeros_like(positional_embedding[:, 0:1]),
-                    ),
-                    dim=-1,
-                )
-                indices = slice(0, 1)
-            else:
-                channel_wise_positional_embedding = torch.cat(
-                    (month_embedding, channel_embedding, positional_embedding), dim=-1
-                )
-                indices = slice(None)
-
-            tokens = tokens[:, indices]
-            tokens += channel_wise_positional_embedding
-            all_tokens.append(tokens)
-            group_mask = repeat(
-                torch.max(mask[:, indices, channel_idxs], dim=-1)[0],
-                'b t -> b t d',
-                d=tokens.shape[-1],
-            )
-            all_masks.append(group_mask)
-
-        # then, dynamic world
-        tokens = self.dw_embed(dynamic_world)
-        channel_embedding = self.channel_embed(
-            torch.tensor(self.band_group_to_idx['dynamic_world']).long().to(device)
-        )
-        channel_embedding = repeat(
-            channel_embedding, 'd -> b t d', b=x.shape[0], t=x.shape[1]
-        )
-        positional_embedding = torch.cat(
-            (month_embedding, channel_embedding, positional_embedding), dim=-1
-        )
-        tokens += positional_embedding
-        all_tokens.append(tokens)
-
-        # now we calculate the mask for these [b, t] tokens
-        group_mask = repeat(
-            dynamic_world == NUM_DYNAMIC_WORLD_CLASSES,
-            'b t -> b t d',
-            d=tokens.shape[-1],
-        )
-        all_masks.append(group_mask)
-
-        x = torch.cat(all_tokens, dim=1)  # [batch, timesteps, embedding_dim]
-        mask = torch.cat(all_masks, dim=1)  # [batch, timesteps, embedding_dim]
-        x, kept_indices, removed_indices = self.mask_tokens(x, mask)
-
-        # append latlon tokens
-        latlon_tokens = self.latlon_embed(self.cartesian(latlons)).unsqueeze(1)
-        x = torch.cat((latlon_tokens, x), dim=1)
-
-        # apply Transformer blocks
-        for blk in self.blocks:
-            x = blk(x)
-
-        # mask will be a boolean of shape [batch, total_num_tokens]
-        return self.norm(x), kept_indices, removed_indices
+        pass
 
 
 class Decoder(nn.Module):
@@ -542,24 +421,7 @@ class Decoder(nn.Module):
         Returns:
             Tensor with masked tokens added.
         """
-        mask_tokens = repeat(
-            self.mask_token, 'd -> b t d', b=x.shape[0], t=removed_indices.shape[1]
-        )
-
-        x = torch.cat([x, mask_tokens], dim=1)
-
-        # sort according to their indices. Shape is [batch, index]
-        combined_indices = torch.cat([kept_indices, removed_indices], dim=1) + 1
-        # 0 for latlon index
-        combined_indices = torch.sort(
-            torch.cat(
-                [torch.zeros_like(combined_indices[:, 0:1]), combined_indices], dim=1
-            )
-        )[1]
-        # and then tile for each dimension
-        combined_indices = repeat(combined_indices, 'b t -> b t d', d=x.shape[-1])
-        x = torch.gather(x, 1, combined_indices)
-        return x
+        pass
 
     def add_embeddings(
         self, x: torch.Tensor, month: torch.Tensor | int
@@ -573,61 +435,7 @@ class Decoder(nn.Module):
         Returns:
             Tensor with positional and month embeddings added.
         """
-        num_channel_groups = len(self.band_group_to_idx)
-        # -2 since we remove srtm and latlon, and -1 since the srtm
-        # channel group doesn't have timesteps
-        num_timesteps = int((x.shape[1] - 2) / (num_channel_groups - 1))
-        srtm_index = self.band_group_to_idx['SRTM'] * num_timesteps
-        months = month_to_tensor(month, x.shape[0], num_timesteps, x.device)
-
-        # when we expand the encodings, each channel_group gets num_timesteps
-        # encodings. However, there is only one SRTM token so we remove the
-        # excess SRTM encodings
-        device = x.device
-        remove_mask = torch.full(
-            size=(num_timesteps * num_channel_groups,),
-            fill_value=False,
-            device=device,
-            dtype=torch.bool,
-        )
-        remove_indices = torch.arange(num_timesteps - 1, device=device) + srtm_index
-        remove_mask[remove_indices] = True
-
-        month_embedding = repeat(
-            self.month_embed(months),
-            'b t d -> b (repeat t) d',
-            repeat=num_channel_groups,
-        )
-        month_embedding = month_embedding[:, ~remove_mask]
-        month_embedding[:, srtm_index] = 0
-
-        positional_embedding = repeat(
-            self.pos_embed[:, :num_timesteps, :],
-            'b t d -> (b2 b) (t2 t) d',
-            b2=x.shape[0],
-            t2=num_channel_groups,
-        )
-        positional_embedding = positional_embedding[:, ~remove_mask]
-        positional_embedding[:, srtm_index] = 0
-
-        channel_embeddings = torch.repeat_interleave(
-            self.channel_embeddings.weight, repeats=num_timesteps, dim=0
-        )
-        channel_embeddings = repeat(channel_embeddings, 'c d -> b c d', b=x.shape[0])
-        channel_embeddings = channel_embeddings[:, ~remove_mask]
-
-        positional_embedding = torch.cat(
-            (month_embedding, channel_embeddings, positional_embedding), dim=-1
-        )
-
-        # add the zero embedding for the latlon token
-        positional_embedding = torch.cat(
-            [torch.zeros_like(positional_embedding[:, 0:1, :]), positional_embedding],
-            dim=1,
-        )
-
-        x += positional_embedding
-        return x
+        pass
 
     def reconstruct_inputs(
         self, x: torch.Tensor
@@ -640,42 +448,7 @@ class Decoder(nn.Module):
         Returns:
             Tuple containing the reconstructed inputs for each channel group and the dynamic world output.
         """
-        # remove the latlon token
-        x = x[:, 1:, :]
-
-        # split into channel groups
-        num_channel_groups = len(self.band_group_to_idx) - 1
-        num_timesteps = int((x.shape[1] - 1) / num_channel_groups)
-        srtm_index = self.band_group_to_idx['SRTM'] * num_timesteps
-        srtm_token = x[:, srtm_index : srtm_index + 1, :]
-
-        mask = torch.full((x.shape[1],), True, device=x.device)
-        mask[srtm_index] = False
-        x = x[:, mask]
-
-        x = x.view(x.shape[0], num_channel_groups, num_timesteps, x.shape[-1])
-
-        eo_output, dw_output = [], None
-        for group_name, idx in self.band_group_to_idx.items():
-            if group_name == 'SRTM':
-                eo_output.append(
-                    repeat(
-                        self.eo_decoder_pred[group_name](srtm_token),
-                        'b t d -> b (t2 t) d',
-                        t2=num_timesteps,
-                    )
-                )
-            else:
-                if idx > self.band_group_to_idx['SRTM']:
-                    idx -= 1
-                group_tokens = x[:, idx]
-                if group_name == 'dynamic_world':
-                    dw_output = self.dw_decoder_pred(group_tokens)
-                else:
-                    eo_output.append(self.eo_decoder_pred[group_name](group_tokens))
-
-        # we can just do this concatenation because the BANDS_GROUP_IDX is ordered
-        return torch.cat(eo_output, dim=-1), dw_output
+        pass
 
     def forward(
         self,
@@ -695,17 +468,7 @@ class Decoder(nn.Module):
         Returns:
             Tuple containing the reconstructed inputs for each channel group and the dynamic world output.
         """
-        x = self.decoder_embed(x)
-        x = self.add_masked_tokens(x, kept_indices, removed_indices)
-        x = self.add_embeddings(x, month)
-
-        # apply Transformer blocks
-        for blk in self.decoder_blocks:
-            x = blk(x)
-        x = self.decoder_norm(x)
-
-        reconstructed_inputs, dw_output = self.reconstruct_inputs(x)
-        return reconstructed_inputs, dw_output
+        pass
 
 
 class Presto(nn.Module):
@@ -786,13 +549,7 @@ class Presto(nn.Module):
         Returns:
             Tuple containing the reconstructed inputs for each channel group and the dynamic world output.
         """
-        x, kept_indices, removed_indices = self.encoder(
-            x=x, dynamic_world=dynamic_world, latlons=latlons, mask=mask, month=month
-        )
-        reconstructed_inputs, dw_output = self.decoder(
-            x, kept_indices, removed_indices, month
-        )
-        return reconstructed_inputs, dw_output
+        pass
 
 
 class Presto_Weights(WeightsEnum):

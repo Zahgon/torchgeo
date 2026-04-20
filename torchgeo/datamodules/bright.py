@@ -43,10 +43,4 @@ class BRIGHTDFC2025DataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit']:
-            self.train_dataset = BRIGHTDFC2025(split='train', **self.kwargs)
-        if stage in ['fit', 'validate']:
-            self.val_dataset = BRIGHTDFC2025(split='val', **self.kwargs)
-        if stage in ['predict']:
-            # Test set labels are not publicly available
-            self.predict_dataset = BRIGHTDFC2025(split='test', **self.kwargs)
+        pass

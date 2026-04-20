@@ -96,30 +96,7 @@ class ChesapeakeCVPRDataModule(GeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit']:
-            self.train_dataset = ChesapeakeCVPR(
-                splits=self.train_splits, layers=self.layers, **self.kwargs
-            )
-            self.train_batch_sampler = RandomBatchGeoSampler(
-                self.train_dataset,
-                self.original_patch_size,
-                self.batch_size,
-                self.length,
-            )
-        if stage in ['fit', 'validate']:
-            self.val_dataset = ChesapeakeCVPR(
-                splits=self.val_splits, layers=self.layers, **self.kwargs
-            )
-            self.val_sampler = GridGeoSampler(
-                self.val_dataset, self.original_patch_size, self.original_patch_size
-            )
-        if stage in ['test']:
-            self.test_dataset = ChesapeakeCVPR(
-                splits=self.test_splits, layers=self.layers, **self.kwargs
-            )
-            self.test_sampler = GridGeoSampler(
-                self.test_dataset, self.original_patch_size, self.original_patch_size
-            )
+        pass
 
     def on_after_batch_transfer(self, batch: Sample, dataloader_idx: int) -> Sample:
         """Apply batch augmentations to the batch after it is transferred to the device.
@@ -131,14 +108,4 @@ class ChesapeakeCVPRDataModule(GeoDataModule):
         Returns:
             A batch of data.
         """
-        if self.use_prior_labels:
-            batch['mask'] = F.normalize(batch['mask'].float(), p=1, dim=1)
-            batch['mask'] = F.normalize(
-                batch['mask'] + self.prior_smoothing_constant, p=1, dim=1
-            ).long()
-        else:
-            if self.class_set == 5:
-                batch['mask'][batch['mask'] == 5] = 4
-                batch['mask'][batch['mask'] == 6] = 4
-
-        return super().on_after_batch_transfer(batch, dataloader_idx)
+        pass

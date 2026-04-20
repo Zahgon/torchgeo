@@ -47,7 +47,4 @@ class FireRiskDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit']:
-            self.train_dataset = FireRisk(split='train', **self.kwargs)
-        if stage in ['fit', 'validate']:
-            self.val_dataset = FireRisk(split='val', **self.kwargs)
+        pass

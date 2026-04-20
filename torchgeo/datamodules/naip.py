@@ -71,36 +71,7 @@ class NAIPChesapeakeDataModule(GeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        self.naip = NAIP(**self.naip_kwargs)
-        dc = ChesapeakeDC(**self.chesapeake_kwargs)
-        de = ChesapeakeDE(**self.chesapeake_kwargs)
-        md = ChesapeakeMD(**self.chesapeake_kwargs)
-        ny = ChesapeakeNY(**self.chesapeake_kwargs)
-        pa = ChesapeakePA(**self.chesapeake_kwargs)
-        va = ChesapeakeVA(**self.chesapeake_kwargs)
-        wv = ChesapeakeWV(**self.chesapeake_kwargs)
-        self.chesapeake = dc | de | md | ny | pa | va | wv
-        self.dataset = self.naip & self.chesapeake
-
-        x, y, _ = self.dataset.bounds
-        midx = x.start + (x.stop - x.start) / 2
-        midy = y.start + (y.stop - y.start) / 2
-
-        if stage in ['fit']:
-            train_roi = shapely.box(x.start, y.start, midx, y.stop)
-            self.train_batch_sampler = RandomBatchGeoSampler(
-                self.dataset, self.patch_size, self.batch_size, self.length, train_roi
-            )
-        if stage in ['fit', 'validate']:
-            val_roi = shapely.box(midx, y.start, x.stop, midy)
-            self.val_sampler = GridGeoSampler(
-                self.dataset, self.patch_size, self.patch_size, val_roi
-            )
-        if stage in ['test']:
-            test_roi = shapely.box(midx, midy, x.stop, y.stop)
-            self.test_sampler = GridGeoSampler(
-                self.dataset, self.patch_size, self.patch_size, test_roi
-            )
+        pass
 
     def plot(self, *args: Any, **kwargs: Any) -> Figure:
         """Run NAIP plot method.
@@ -114,4 +85,4 @@ class NAIPChesapeakeDataModule(GeoDataModule):
 
         .. versionadded:: 0.4
         """
-        return self.naip.plot(*args, **kwargs)
+        pass

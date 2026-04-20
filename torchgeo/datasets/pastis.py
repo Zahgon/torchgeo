@@ -355,47 +355,7 @@ class PASTIS(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        # Keep the RGB bands and convert to T x H x W x C format
-        images = sample['image'][:, [2, 1, 0], :, :].numpy().transpose(0, 2, 3, 1)
-        mask = sample['mask'].numpy()
-
-        if self.mode == 'instance':
-            label = sample['label']
-            mask = label[mask.argmax(axis=0)].numpy()
-
-        num_panels = 3
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            predictions = sample['prediction'].numpy()
-            num_panels += 1
-            if self.mode == 'instance':
-                predictions = predictions.argmax(axis=0)
-                label = sample['prediction_labels']
-                predictions = label[predictions].numpy()
-
-        fig, axs = plt.subplots(1, num_panels, figsize=(num_panels * 4, 4))
-        axs[0].imshow(images[0] / 5000)
-        axs[1].imshow(images[1] / 5000)
-        axs[2].imshow(mask, vmin=0, vmax=19, cmap=self._cmap, interpolation='none')
-        axs[0].axis('off')
-        axs[1].axis('off')
-        axs[2].axis('off')
-        if showing_predictions:
-            axs[3].imshow(
-                predictions, vmin=0, vmax=19, cmap=self._cmap, interpolation='none'
-            )
-            axs[3].axis('off')
-
-        if show_titles:
-            axs[0].set_title('Image 0')
-            axs[1].set_title('Image 1')
-            axs[2].set_title('Mask')
-            if showing_predictions:
-                axs[3].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass
 
 
 class PASTIS100(PASTIS):

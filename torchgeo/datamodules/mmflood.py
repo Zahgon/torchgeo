@@ -103,18 +103,4 @@ class MMFloodDataModule(GeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', 'predict'.
         """
-        if stage in ['fit']:
-            self.train_dataset = MMFlood(**self.kwargs, split='train')
-            self.train_batch_sampler = RandomBatchGeoSampler(
-                self.train_dataset, self.patch_size, self.batch_size, self.length
-            )
-        if stage in ['fit', 'validate']:
-            self.val_dataset = MMFlood(**self.kwargs, split='val')
-            self.val_sampler = GridGeoSampler(
-                self.val_dataset, self.patch_size, self.patch_size
-            )
-        if stage in ['test']:
-            self.test_dataset = MMFlood(**self.kwargs, split='test')
-            self.test_sampler = GridGeoSampler(
-                self.test_dataset, self.patch_size, self.patch_size
-            )
+        pass

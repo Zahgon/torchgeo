@@ -395,44 +395,4 @@ class FAIR1M(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        image = sample['image'].permute((1, 2, 0)).numpy()
-
-        ncols = 1
-        if 'prediction_bbox_xyxy' in sample:
-            ncols += 1
-
-        fig, axs = plt.subplots(ncols=ncols, figsize=(ncols * 10, 10))
-        if ncols < 2:
-            axs = [axs]
-
-        axs[0].imshow(image)
-        axs[0].axis('off')
-
-        if 'bbox_xyxy' in sample:
-            polygons = [
-                patches.Polygon(points, color='r', fill=False)
-                for points in sample['bbox_xyxy'].numpy()
-            ]
-            for polygon in polygons:
-                axs[0].add_patch(polygon)
-
-        if show_titles:
-            axs[0].set_title('Ground Truth')
-
-        if ncols > 1:
-            axs[1].imshow(image)
-            axs[1].axis('off')
-            polygons = [
-                patches.Polygon(points, color='r', fill=False)
-                for points in sample['prediction_bbox_xyxy'].numpy()
-            ]
-            for polygon in polygons:
-                axs[0].add_patch(polygon)
-
-            if show_titles:
-                axs[1].set_title('Predictions')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

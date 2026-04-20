@@ -242,47 +242,4 @@ class ChaBuD(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise ValueError("Dataset doesn't contain some of the RGB bands")
-
-        mask = sample['mask'][0]
-        image_pre = sample['image'][0][rgb_indices]
-        image_post = sample['image'][1][rgb_indices]
-        image_pre = quantile_normalization(image_pre)
-        image_post = quantile_normalization(image_post)
-
-        ncols = 3
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction = sample['prediction'][0]
-            ncols += 1
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(ncols * 5, 10))
-
-        axs[0].imshow(einops.rearrange(image_pre, 'c h w -> h w c'))
-        axs[0].axis('off')
-        axs[1].imshow(einops.rearrange(image_post, 'c h w -> h w c'))
-        axs[1].axis('off')
-        axs[2].imshow(mask)
-        axs[2].axis('off')
-
-        if showing_predictions:
-            axs[3].imshow(prediction)
-            axs[3].axis('off')
-
-        if show_titles:
-            axs[0].set_title('Image Pre')
-            axs[1].set_title('Image Post')
-            axs[2].set_title('Mask')
-            if showing_predictions:
-                axs[3].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

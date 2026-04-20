@@ -352,35 +352,4 @@ class So2Sat(NonGeoDataset):
 
         .. versionadded:: 0.2
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.s2_band_names:
-                idx = self.s2_band_names.index(band) + len(self.s1_band_names)
-                rgb_indices.append(idx)
-            else:
-                raise RGBBandsMissingError()
-
-        image = sample['image'][rgb_indices]
-        image = einops.rearrange(image, 'c h w -> h w c')
-        image = quantile_normalization(image, 0, 1)
-
-        label = cast(int, sample['label'].item())
-        label_class = self.classes[label]
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction = cast(int, sample['prediction'].item())
-            prediction_class = self.classes[prediction]
-
-        fig, ax = plt.subplots(figsize=(4, 4))
-        ax.imshow(image)
-        ax.axis('off')
-        if show_titles:
-            title = f'Label: {label_class}'
-            if showing_predictions:
-                title += f'\nPrediction: {prediction_class}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass

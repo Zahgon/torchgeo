@@ -258,37 +258,4 @@ class Vaihingen2D(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        ncols = 1
-        image1 = draw_semantic_segmentation_masks(
-            sample['image'][:3], sample['mask'], alpha=alpha, colors=list(self.colormap)
-        )
-        if 'prediction' in sample:
-            ncols += 1
-            image2 = draw_semantic_segmentation_masks(
-                sample['image'][:3],
-                sample['prediction'],
-                alpha=alpha,
-                colors=list(self.colormap),
-            )
-
-        fig, axs = plt.subplots(ncols=ncols, figsize=(ncols * 10, 10))
-        if ncols > 1:
-            (ax0, ax1) = axs
-        else:
-            ax0 = axs
-
-        ax0.imshow(image1)
-        ax0.axis('off')
-        if ncols > 1:
-            ax1.imshow(image2)
-            ax1.axis('off')
-
-        if show_titles:
-            ax0.set_title('Ground Truth')
-            if ncols > 1:
-                ax1.set_title('Predictions')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

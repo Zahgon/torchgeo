@@ -79,7 +79,7 @@ class Chesapeake(RasterDataset, ABC):
     @property
     def state(self) -> str:
         """State abbreviation."""
-        return self.__class__.__name__[-2:].lower()
+        pass
 
     cmap: ClassVar[dict[int, tuple[int, int, int, int]]] = {
         11: (0, 92, 230, 255),
@@ -226,37 +226,7 @@ class Chesapeake(RasterDataset, ABC):
            Method now takes a sample dict, not a Tensor. Additionally, possible to
            show subplot titles and/or use a custom suptitle.
         """
-        cmap = torch.zeros(max(self.cmap) + 1, 4, dtype=torch.uint8)
-        for key, value in self.cmap.items():
-            cmap[key] = torch.tensor(value)
-
-        mask = sample['mask'].squeeze(0)
-        mask = cmap[mask]
-        ncols = 1
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            pred = sample['prediction'].squeeze(0)
-            pred = cmap[pred]
-            ncols = 2
-
-        fig, axs = plt.subplots(ncols=ncols, squeeze=False, figsize=(4 * ncols, 4))
-
-        axs[0, 0].imshow(mask)
-        axs[0, 0].axis('off')
-        if show_titles:
-            axs[0, 0].set_title('Mask')
-
-        if showing_predictions:
-            axs[0, 1].imshow(pred)
-            axs[0, 1].axis('off')
-            if show_titles:
-                axs[0, 1].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass
 
 
 class ChesapeakeDC(Chesapeake):
@@ -641,73 +611,4 @@ class ChesapeakeCVPR(GeoDataset):
 
         .. versionadded:: 0.4
         """
-        image = np.rollaxis(sample['image'].numpy(), 0, 3)
-        mask = sample['mask'].numpy()
-        if mask.ndim == 3:
-            mask = np.rollaxis(mask, 0, 3)
-        else:
-            mask = np.expand_dims(mask, 2)
-
-        num_panels = len(self.layers)
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            predictions = sample['prediction'].numpy()
-            num_panels += 1
-
-        fig, axs = plt.subplots(1, num_panels, figsize=(num_panels * 4, 5))
-
-        i = 0
-        for layer in self.layers:
-            if layer == 'naip-new' or layer == 'naip-old':
-                img = image[:, :, :3] / 255
-                image = image[:, :, 4:]
-                axs[i].axis('off')
-                axs[i].imshow(img)
-            elif layer == 'landsat-leaf-on' or layer == 'landsat-leaf-off':
-                img = image[:, :, [3, 2, 1]] / 3000
-                image = image[:, :, 9:]
-                axs[i].axis('off')
-                axs[i].imshow(img)
-            elif layer == 'nlcd':
-                img = mask[:, :, 0]
-                mask = mask[:, :, 1:]
-                axs[i].imshow(
-                    img, vmin=0, vmax=95, cmap=self._nlcd_cmap, interpolation='none'
-                )
-                axs[i].axis('off')
-            elif layer == 'lc':
-                img = mask[:, :, 0]
-                mask = mask[:, :, 1:]
-                axs[i].imshow(
-                    img, vmin=0, vmax=15, cmap=self._lc_cmap, interpolation='none'
-                )
-                axs[i].axis('off')
-            elif layer == 'buildings':
-                img = mask[:, :, 0]
-                mask = mask[:, :, 1:]
-                axs[i].imshow(img, vmin=0, vmax=1, cmap='gray', interpolation='none')
-                axs[i].axis('off')
-            elif layer == 'prior_from_cooccurrences_101_31_no_osm_no_buildings':
-                img = (mask[:, :, :4] @ self.prior_color_matrix) / 255
-                mask = mask[:, :, 4:]
-                axs[i].imshow(img)
-                axs[i].axis('off')
-
-            if show_titles:
-                if layer == 'prior_from_cooccurrences_101_31_no_osm_no_buildings':
-                    axs[i].set_title('prior')
-                else:
-                    axs[i].set_title(layer)
-            i += 1
-
-        if showing_predictions:
-            axs[i].imshow(
-                predictions, vmin=0, vmax=15, cmap=self._lc_cmap, interpolation='none'
-            )
-            axs[i].axis('off')
-            if show_titles:
-                axs[i].set_title('Predictions')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass

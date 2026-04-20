@@ -59,30 +59,7 @@ class DigitalTyphoonDataModule(NonGeoDataModule):
         Returns:
             a tuple of the subset datasets
         """
-        if self.split_by == 'time':
-            # split dataset such that only unseen future time steps of storms
-            # are contained in validation
-            grouped_sequences = defaultdict(list)
-            for idx, seq in enumerate(sample_sequences):
-                grouped_sequences[seq['id']].append((idx, seq['seq_id']))
-
-            train_indices = []
-            val_indices = []
-
-            for id, sequences in grouped_sequences.items():
-                split_idx = int(len(sequences) * 0.8)
-                train_sequences = sequences[:split_idx]
-                val_sequences = sequences[split_idx:]
-                train_indices.extend([idx for idx, _ in train_sequences])
-                val_indices.extend([idx for idx, _ in val_sequences])
-
-        else:
-            # split dataset such that the id of storms is mutually exclusive
-            train_indices, val_indices = group_shuffle_split(
-                [x['id'] for x in sample_sequences], train_size=0.8, random_state=0
-            )
-
-        return train_indices, val_indices
+        pass
 
     def setup(self, stage: str) -> None:
         """Set up datasets.
@@ -90,26 +67,4 @@ class DigitalTyphoonDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        self.dataset = DigitalTyphoon(**self.kwargs)
-
-        all_sample_sequences = copy.deepcopy(self.dataset.sample_sequences)
-
-        train_indices, test_indices = self._split_dataset(self.dataset.sample_sequences)
-
-        if stage in ['fit', 'validate']:
-            # Randomly split train into train and validation sets
-            index_mapping = {
-                new_index: original_index
-                for new_index, original_index in enumerate(train_indices)
-            }
-            train_sequences = [all_sample_sequences[i] for i in train_indices]
-            train_indices, val_indices = self._split_dataset(train_sequences)
-            train_indices = [index_mapping[i] for i in train_indices]
-            val_indices = [index_mapping[i] for i in val_indices]
-
-            # Create train val subset dataset
-            self.train_dataset = Subset(self.dataset, train_indices)
-            self.val_dataset = Subset(self.dataset, val_indices)
-
-        if stage in ['test']:
-            self.test_dataset = Subset(self.dataset, test_indices)
+        pass

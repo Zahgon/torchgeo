@@ -131,12 +131,7 @@ class CopernicusPretrain(IterableDataset[Sample]):
         Returns:
             The same sample with only Tensor images.
         """
-        new_sample = {}
-        for key, value in sample.items():
-            if isinstance(value, Tensor):
-                new_sample[key] = value
-
-        return new_sample
+        pass
 
     def _has_all_modalities(self, sample: Sample) -> bool:
         """Selection function: filter samples with all required modalities.
@@ -147,17 +142,7 @@ class CopernicusPretrain(IterableDataset[Sample]):
         Returns:
             True if all modalities are present in the sample, else False.
         """
-        required_keys = [
-            's1_grd.pth',
-            's2_toa.pth',
-            's3_olci.pth',
-            's5p_co.pth',
-            's5p_no2.pth',
-            's5p_o3.pth',
-            's5p_so2.pth',
-            'dem.pth',
-        ]
-        return all(key in sample for key in required_keys)
+        pass
 
     def _sample_one_local_patch(self, sample: Sample) -> Sample:
         """Mapping function: randomly select one local patch for S1 and S2.
@@ -168,10 +153,7 @@ class CopernicusPretrain(IterableDataset[Sample]):
         Returns:
             The same sample with only a single patch for S1 and S2.
         """
-        s1, s2 = sample['s1_grd.pth'], sample['s2_toa.pth']
-        idx = random.randint(0, s1.shape[0] - 1)
-        sample['s1_grd.pth'], sample['s2_toa.pth'] = s1[idx], s2[idx]
-        return sample
+        pass
 
     def _sample_one_time_stamp(self, sample: Sample) -> Sample:
         """Mapping function: randomly select one timestamp for all modalities.
@@ -182,12 +164,7 @@ class CopernicusPretrain(IterableDataset[Sample]):
         Returns:
             The same sample with only a single timestamp.
         """
-        for key in sample:
-            if key.endswith('.pth') and key != 'dem.pth':
-                idx = random.randint(0, sample[key].shape[0] - 1)
-                sample[key] = sample[key][idx]
-
-        return sample
+        pass
 
     def plot(
         self, sample: Sample, show_titles: bool = True, suptitle: str | None = None
@@ -202,63 +179,4 @@ class CopernicusPretrain(IterableDataset[Sample]):
         Returns:
             A matplotlib Figure with the rendered sample.
         """
-        fig, ax = plt.subplots(nrows=2, ncols=4)
-
-        image = sample['s1_grd.pth']
-        vv = image[0]
-        vh = image[1]
-        image = torch.stack([vv, vh, (vv + vh) / 2], dim=-1)
-        image = quantile_normalization(image)
-        ax[0, 0].imshow(image)
-        ax[0, 0].axis('off')
-
-        rgb_bands = [3, 2, 1]
-        image = sample['s2_toa.pth'][rgb_bands].float()
-        image = rearrange(image, 'c h w -> h w c')
-        image = quantile_normalization(image)
-        ax[0, 1].imshow(image)
-        ax[0, 1].axis('off')
-
-        rgb_bands = [7, 5, 3]
-        image = sample['s3_olci.pth'][rgb_bands]
-        image = rearrange(image, 'c h w -> h w c')
-        image = quantile_normalization(image)
-        ax[0, 2].imshow(image)
-        ax[0, 2].axis('off')
-
-        image = sample['dem.pth']
-        ax[0, 3].imshow(image, cmap='terrain')
-        ax[0, 3].axis('off')
-
-        image = sample['s5p_co.pth'][0]
-        ax[1, 0].imshow(image, cmap='Wistia')
-        ax[1, 0].axis('off')
-
-        image = sample['s5p_no2.pth'][0]
-        ax[1, 1].imshow(image, cmap='Wistia')
-        ax[1, 1].axis('off')
-
-        image = sample['s5p_o3.pth'][0]
-        ax[1, 2].imshow(image, cmap='Wistia')
-        ax[1, 2].axis('off')
-
-        image = sample['s5p_so2.pth'][0]
-        ax[1, 3].imshow(image, cmap='Wistia')
-        ax[1, 3].axis('off')
-
-        if show_titles:
-            ax[0, 0].set_title('S1 GRD')
-            ax[0, 1].set_title('S2 TOA')
-            ax[0, 2].set_title('S3 OLCI')
-            ax[0, 3].set_title('DEM')
-            ax[1, 0].set_title('S5P CO')
-            ax[1, 1].set_title('S5P NO$_2$')
-            ax[1, 2].set_title('S5P O$_3$')
-            ax[1, 3].set_title('S5P SO$_2$')
-
-        if suptitle is not None:
-            fig.suptitle(suptitle)
-
-        fig.tight_layout()
-
-        return fig
+        pass

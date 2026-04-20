@@ -299,16 +299,4 @@ class CropHarvest(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        fig, axs = plt.subplots()
-        bands = [self.all_bands.index(band) for band in self.rgb_bands]
-        rgb = np.array(sample['array'])[:, bands] / 3000
-        axs.imshow(rgb[None, ...])
-        axs.set_title(f'Crop type: {self.classes[sample["label"]]}')
-        axs.set_xticks(np.arange(12))
-        axs.set_xticklabels(np.arange(12) + 1)
-        axs.set_yticks([])
-        axs.set_xlabel('Month')
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

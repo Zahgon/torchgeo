@@ -29,19 +29,7 @@ def position_embedding(embed_dim: int, pos: Tensor) -> Tensor:
     Raises:
         AssertionError: If *embed_dim* is not even.
     """
-    assert embed_dim % 2 == 0
-    omega = torch.arange(embed_dim // 2, dtype=torch.float32, device=pos.device)
-    omega /= embed_dim / 2.0
-    omega = 1.0 / 10000**omega  # (D/2,)
-
-    pos = pos.reshape(-1)  # (M,)
-    out = torch.einsum('m,d->md', pos, omega)  # (M, D/2), outer product
-
-    emb_sin = torch.sin(out)  # (M, D/2)
-    emb_cos = torch.cos(out)  # (M, D/2)
-
-    emb = torch.cat([emb_sin, emb_cos], dim=1)  # (M, D)
-    return emb
+    pass
 
 
 class TransformerWeightGenerator(nn.Module):
@@ -105,14 +93,7 @@ class TransformerWeightGenerator(nn.Module):
         Returns:
             Weight and bias.
         """
-        pos_wave = x
-        x = torch.cat([self.weight_tokens, pos_wave], dim=0)
-        x = torch.cat([x, self.bias_token], dim=0)
-        transformer_output = self.transformer_encoder(x)
-        weights = self.fc_weight(transformer_output[self.wt_num : -1] + pos_wave)
-        # Using the last output to generate bias
-        bias = self.fc_bias(transformer_output[-1])
-        return weights, bias
+        pass
 
 
 class FCResLayer(nn.Module):
@@ -140,12 +121,7 @@ class FCResLayer(nn.Module):
         Returns:
             Output of the model.
         """
-        y = self.w1(x)
-        y = self.nonlin1(y)
-        y = self.w2(y)
-        y = self.nonlin2(y)
-        out: Tensor = x + y
-        return out
+        pass
 
 
 class DOFAEmbedding(nn.Module):
@@ -184,9 +160,7 @@ class DOFAEmbedding(nn.Module):
         Args:
             m: A single layer.
         """
-        if isinstance(m, nn.Linear):
-            init.xavier_uniform_(m.weight)
-            m.bias.data.fill_(0.01)
+        pass
 
     def _init_weights(self) -> None:
         """Initialize weights of all layers."""
@@ -203,30 +177,7 @@ class DOFAEmbedding(nn.Module):
         Return:
             Output mini-batch and wavelengths.
         """
-        inplanes = wavelengths.size(0)
-        # wv_feats: 9,128 -> 9, 3x3x3
-        waves = position_embedding(self.dynamic_embed_dim, wavelengths * 1000)
-        waves = self.fclayer(waves)
-        weight, bias = self.weight_generator(waves)  # 3x3x3
-
-        dynamic_weight = weight.view(
-            inplanes, self.kernel_size, self.kernel_size, self.embed_dim
-        )
-        dynamic_weight = dynamic_weight.permute([3, 0, 1, 2])
-
-        if bias is not None:
-            bias = bias.view([self.embed_dim]) * self.scaler
-
-        weights = dynamic_weight * self.scaler
-
-        dynamic_out = F.conv2d(
-            x, weights, bias=bias, stride=self.kernel_size, padding=1, dilation=1
-        )
-
-        x = dynamic_out
-        x = x.flatten(2).transpose(1, 2)
-
-        return x, waves
+        pass
 
 
 class DOFA(nn.Module):
@@ -332,29 +283,7 @@ class DOFA(nn.Module):
         Returns:
             Output mini-batch.
         """
-        # embed patches
-        wavelist = torch.tensor(wavelengths, device=x.device).float()
-        self.waves = wavelist
-
-        x, _ = self.patch_embed(x, self.waves)
-
-        x = x + self.pos_embed[:, 1:, :]
-        # append cls token
-        cls_token = self.cls_token + self.pos_embed[:, :1, :]
-        cls_tokens = cls_token.expand(x.shape[0], -1, -1)
-        x = torch.cat((cls_tokens, x), dim=1)
-
-        # apply Transformer blocks
-        for block in self.blocks:
-            x = block(x)
-
-        if self.global_pool:
-            x = x[:, 1:, :].mean(dim=1)  # global pool without cls token
-            outcome: Tensor = self.fc_norm(x)
-        else:
-            x = self.norm(x)
-            outcome = x[:, 0]
-        return outcome
+        pass
 
     def forward_head(self, x: Tensor, pre_logits: bool = False) -> Tensor:
         """Forward pass of the attention head.
@@ -366,9 +295,7 @@ class DOFA(nn.Module):
         Returns:
             Output mini-batch.
         """
-        x = self.head_drop(x)
-        x = x if pre_logits else self.head(x)
-        return x
+        pass
 
     def forward(self, x: Tensor, wavelengths: list[float]) -> Tensor:
         """Forward pass of the model.
@@ -380,9 +307,7 @@ class DOFA(nn.Module):
         Returns:
             Output mini-batch.
         """
-        x = self.forward_features(x, wavelengths)
-        x = self.forward_head(x)
-        return x
+        pass
 
 
 # https://github.com/zhu-xlab/DOFA/blob/master/normalize_dataset.py

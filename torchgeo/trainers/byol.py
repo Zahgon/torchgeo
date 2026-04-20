@@ -30,10 +30,7 @@ def normalized_mse(x: Tensor, y: Tensor) -> Tensor:
     Returns:
         the normalized MSE between x and y
     """
-    x = F.normalize(x, dim=-1)
-    y = F.normalize(y, dim=-1)
-    mse = torch.mean(2 - 2 * (x * y).sum(dim=-1))
-    return mse
+    pass
 
 
 # TODO: This isn't _really_ applying the augmentations from SimCLR as we have
@@ -75,8 +72,7 @@ class SimCLRAugmentation(nn.Module):
         Returns:
             an augmented batch of imagery
         """
-        z: Tensor = self.augmentation(x)
-        return z
+        pass
 
 
 class MLP(nn.Module):
@@ -109,8 +105,7 @@ class MLP(nn.Module):
         Returns:
             embedded version of the input
         """
-        z: Tensor = self.mlp(x)
-        return z
+        pass
 
 
 class BackboneWrapper(nn.Module):
@@ -157,12 +152,7 @@ class BackboneWrapper(nn.Module):
     @property
     def projector(self) -> nn.Module:
         """Wrapper module for the projector head."""
-        assert self._projector_dim is not None
-        if self._projector is None:
-            self._projector = MLP(
-                self._projector_dim, self.projection_size, self.hidden_size
-            )
-        return self._projector
+        pass
 
     def _hook(self, module: Any, input: Any, output: Tensor) -> None:
         """Hook to record the activations at the projection layer.
@@ -175,17 +165,7 @@ class BackboneWrapper(nn.Module):
             input: input to the module this hook was registered to
             output: output from the module this hook was registered to
         """
-        output = output.flatten(start_dim=1)
-        if self._projector_dim is None:
-            # If we haven't already, measure the output size
-            self._projector_dim = output.shape[-1]
-
-        # Project the output to get encodings, the projector model is created the first
-        # time this is called
-        self._encoded = self.projector(output)
-
-        # Store the image embeddings
-        self._embedding = output
+        pass
 
     def _register_hook(self) -> None:
         """Register a hook for layer that we will extract features from."""
@@ -201,8 +181,7 @@ class BackboneWrapper(nn.Module):
         Returns:
             output from the model
         """
-        _ = self.model(x)
-        return self._encoded
+        pass
 
 
 class BYOL(nn.Module):
@@ -273,13 +252,11 @@ class BYOL(nn.Module):
         Returns:
             output from the model
         """
-        z: Tensor = self.predictor(self.backbone(x))
-        return z
+        pass
 
     def update_target(self) -> None:
         """Method to update the "target" model weights."""
-        for p, pt in zip(self.backbone.parameters(), self.target.parameters()):
-            pt.data = self.beta * pt.data + (1 - self.beta) * p.data
+        pass
 
 
 class BYOLTask(BaseTask):
@@ -365,35 +342,7 @@ class BYOLTask(BaseTask):
         Raises:
             AssertionError: If channel dimensions are incorrect.
         """
-        x = batch['image']
-        batch_size = x.shape[0]
-
-        in_channels = self.hparams['in_channels']
-        assert x.size(1) == in_channels or x.size(1) == 2 * in_channels
-
-        if x.size(1) == in_channels:
-            x1 = x
-            x2 = x
-        else:
-            x1 = x[:, :in_channels]
-            x2 = x[:, in_channels:]
-
-        with torch.no_grad():
-            x1 = self.model.augment(x1)
-            x2 = self.model.augment(x2)
-
-        pred1 = self(x1)
-        pred2 = self(x2)
-        with torch.no_grad():
-            targ1 = self.model.target(x1)
-            targ2 = self.model.target(x2)
-
-        loss = torch.mean(normalized_mse(pred1, targ2) + normalized_mse(pred2, targ1))
-
-        self.log('train_loss', loss, batch_size=batch_size)
-        self.model.update_target()
-
-        return loss
+        pass
 
     def validation_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0

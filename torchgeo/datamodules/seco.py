@@ -62,4 +62,4 @@ class SeasonalContrastS2DataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        self.dataset = SeasonalContrastS2(**self.kwargs)
+        pass

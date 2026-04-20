@@ -325,12 +325,7 @@ class MapInWild(NonGeoDataset):
         Returns:
             3D colored image
         """
-        arr_3d = np.zeros((arr_2d.shape[0], arr_2d.shape[1], 3), dtype=np.uint8)
-
-        for c, i in cmap.items():
-            m = arr_2d == c
-            arr_3d[m] = i
-        return arr_3d
+        pass
 
     def plot(
         self, sample: Sample, show_titles: bool = True, suptitle: str | None = None
@@ -345,61 +340,4 @@ class MapInWild(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        modality_channels = defaultdict(lambda: 10, {'viirs': 1, 'esa_wc': 1, 's1': 2})
-
-        start_idx = 0
-        split_images = {}
-
-        for modality in self.modality:
-            end_idx = start_idx + modality_channels[modality]  # Start + n of channels
-            split_images[modality] = sample['image'][start_idx:end_idx, :, :]  # Slicing
-            start_idx = end_idx  # Update the iterator
-
-        # Prepare the mask
-        mask = sample['mask'].squeeze()
-        color_mask = self._convert_to_color(mask, cmap=self.mask_cmap)
-
-        num_subplots = len(split_images) + 1  # +1 for color_mask
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            num_subplots += 1
-
-        fig, axs = plt.subplots(1, num_subplots, figsize=(num_subplots * 4, 5))
-
-        # Plot each modality in its respective axis
-        for i, (modality, image) in enumerate(split_images.items()):
-            ax = axs[i]
-            img = np.transpose(image, (1, 2, 0)).squeeze()
-            # Apply transformations based on modality type
-            if modality.startswith('s2'):
-                img = img[:, :, [4, 3, 2]]
-            if modality == 'esa_wc':
-                img = self._convert_to_color(torch.as_tensor(img), cmap=self.wc_cmap)
-            if modality == 's1':
-                img = img[:, :, 0]
-
-            if not 'esa_wc':
-                img = quantile_normalization(img)
-
-            ax.imshow(img)
-            if show_titles:
-                ax.set_title(modality)
-            ax.axis('off')
-
-        # Plot color_mask in its own axis
-        axs[len(split_images)].imshow(color_mask)
-        if show_titles:
-            axs[len(split_images)].set_title('Annotation')
-        axs[len(split_images)].axis('off')
-
-        # If available, plot predictions in a new axis
-        if showing_predictions:
-            prediction = sample['prediction'].squeeze()
-            color_predictions = self._convert_to_color(prediction, cmap=self.mask_cmap)
-            axs[-1].imshow(color_predictions, vmin=0, vmax=1, interpolation='none')
-            if show_titles:
-                axs[-1].set_title('Prediction')
-            axs[-1].axis('off')
-
-        plt.tight_layout()
-        return fig
+        pass

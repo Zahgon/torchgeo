@@ -81,21 +81,7 @@ class BTC(Module):
         Returns:
             binary change map prediction [b, n_cls, h, w].
         """
-        h, w = x.shape[-2:]
-        # change trainer stacks in channel, we want stacked in batch dim for backbone
-        x = rearrange(x, 'b (t c) h w -> (b t) c h w', c=3)
-        # extract multi-resolution features
-        features = self.encoder(x)
-        # feature difference by subtraction
-        fused = self.difference(features)
-        # UperNet impl. skips first 2 feats, we don't want that so we pad with 0
-        fused = self.upernet_padding + fused
-        # decode to change map
-        x = self.decoder(fused)
-        x = self.final_layer(x)
-        # scale to match input image
-        x = F.interpolate(x, (h, w), mode='bilinear', align_corners=False)
-        return x
+        pass
 
 
 class SwinBackbone(Module):
@@ -153,15 +139,7 @@ class SwinBackbone(Module):
         Returns:
             list of multi-resolution feature tensors list[(b*t, c, h', w')].
         """
-        x = self.image_normalization(x)
-        features = self.feature_extractor(x)
-        output = []
-        for feat, norm in zip(features.values(), self.norms):
-            n, h, w, _c = feat.shape
-            x = norm(feat)
-            x = rearrange(x, 'n h w c -> n c h w', n=n, h=h, w=w)
-            output.append(x)
-        return output
+        pass
 
     def _get_feature_channels(self) -> list[int]:
         """Get the number of channels in features.
@@ -189,9 +167,4 @@ def subtraction_fusion(x: list[Tensor]) -> list[Tensor]:
     Returns:
         fused feature tensors list[(b c h w)].
     """
-    out_features = []
-    for feat in x:
-        f1, f2 = rearrange(feat, '(b t) c h w -> t b c h w', t=2)
-        out_features.append(f1 - f2)
-
-    return out_features
+    pass

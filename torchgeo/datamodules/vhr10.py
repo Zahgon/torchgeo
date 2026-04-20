@@ -70,17 +70,4 @@ class VHR10DataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        self.kwargs['transforms'] = K.AugmentationSequential(
-            K.Resize(self.patch_size), data_keys=None, keepdim=True
-        )
-        self.dataset = VHR10(**self.kwargs)
-        generator = torch.Generator().manual_seed(0)
-        self.train_dataset, self.val_dataset, self.test_dataset = random_split(
-            self.dataset,
-            [
-                1 - self.val_split_pct - self.test_split_pct,
-                self.val_split_pct,
-                self.test_split_pct,
-            ],
-            generator,
-        )
+        pass

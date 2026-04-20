@@ -55,16 +55,7 @@ class PanopticonPE(nn.Module):
         Returns:
             Output of shape (B, num_patches, embed_dim).
         """
-        x: Tensor = x_dict['imgs']
-        chn_ids = x_dict['chn_ids']
-        mask = x_dict.get('spec_masks', None)
-
-        x, _, _ = self.conv3d(x)
-
-        x = self.chnfus(x, chn_ids=chn_ids, mask=mask)  # B,L,D
-        x = self.proj(x)
-
-        return x
+        pass
 
     def _init_img_size(
         self, img_size: int | tuple[int, int]
@@ -111,9 +102,7 @@ class Conv3dWrapper(nn.Module):
             The convolved input, number of patches in height, and number of patches in
             width.
         """
-        x = self.conv3d(x.unsqueeze(1)).squeeze(1)  # B D C Hp Wp
-        hp, wp = x.shape[-2:]
-        return x.flatten(-2).permute(0, 2, 3, 1), hp, wp  # B C L D
+        pass
 
 
 class ChnAttn(nn.Module):
@@ -160,29 +149,7 @@ class ChnAttn(nn.Module):
             Output tensor of shape (B, L, D) independent of the input channel dimension
             C.
         """
-        B, _, L, D = x.shape
-
-        # add embeddings
-        chn_embs = self.chnemb(chn_ids)  # B,C,D
-        x += chn_embs.unsqueeze(2)
-
-        # abstract away L
-        x = x.permute(0, 2, 1, 3).flatten(0, 1)  # BL,C,D
-        if mask is not None:
-            mask = mask.unsqueeze(1).expand(-1, L, -1).flatten(0, 1)  # BL,C
-
-        query = self.query.expand(x.shape[0], -1, -1)  # BL,1,D
-        assert query.shape == (x.shape[0], 1, x.shape[-1]), (
-            f'Expected query to have shape: {x.shape[0], 1, x.shape[-1]}, but got shape: {query.shape}'
-        )
-
-        x = self.xattn(query, x, x, key_padding_mask=mask)
-        x = x.reshape(B, L, D)
-
-        if hasattr(self, 'layer_norm'):
-            x = self.layer_norm(x)
-
-        return x
+        pass
 
 
 class ChnEmb(torch.nn.Module):
@@ -225,54 +192,7 @@ class ChnEmb(torch.nn.Module):
         Returns:
             Embeddings of shape (B,C,embed_dim).
         """
-        if input.ndim == 2:  # B,C (mus)
-            mus = input
-        elif input.ndim == 3:  # B,C,2 (mus, sigmas)
-            mus = input[:, :, 0]
-        sar_indices = mus < 0
-        opt_indices = torch.logical_not(sar_indices)
-        device = mus.device
-        dtype = self.embed_transmit.dtype
-
-        embs = torch.zeros(
-            [*list(mus.shape), self.embed_dim], device=device, dtype=dtype
-        )
-
-        # Build optical embeddings
-        mus[opt_indices] = (mus[opt_indices] // self.opt_coarsity).to(mus.dtype)
-        if input.ndim == 2 or not self.use_full_spectra:  # only mus
-            embs[opt_indices] = get_1d_sincos_pos_embed_from_grid_torch(
-                self.embed_dim, mus[opt_indices].view(-1)
-            ).to(dtype)
-
-        elif input.ndim == 3:  # full spectra
-            mus_opt = mus[opt_indices]
-            sigmas_opt = input[opt_indices][:, 1]
-            embs[opt_indices] = get_1d_sincos_ipe_analytical(
-                mus_opt, sigmas_opt, self.embed_dim, device
-            ).to(dtype)
-
-        # Build SAR embeddings
-        transmit = torch.cat(
-            [self.embed_transmit[0].repeat(2, 1), self.embed_transmit[1].repeat(2, 1)],
-            dim=0,
-        ).repeat(3, 1)
-        receive = torch.cat(
-            [
-                self.embed_receive[0].unsqueeze(0),
-                self.embed_receive[1].repeat(2, 1),
-                self.embed_receive[0].unsqueeze(0),
-            ],
-            dim=0,
-        ).repeat(3, 1)
-        orbit = torch.stack(
-            [self.embed_orbit.mean(dim=0), self.embed_orbit[0], self.embed_orbit[1]]
-        ).repeat_interleave(4, dim=0)
-        sar_embs = torch.cat([transmit, receive, orbit], dim=1)
-
-        embs[sar_indices] = sar_embs[(-(mus[sar_indices] + 1)).to(torch.int)]
-
-        return embs
+        pass
 
 
 class CrossAttnNoQueryProj(nn.Module):
@@ -310,37 +230,7 @@ class CrossAttnNoQueryProj(nn.Module):
         Returns:
             Resulting tensor.
         """
-        B, Nq, D = q.shape
-        q = (
-            self.inproj_q(q)
-            .reshape(B, Nq, self.num_heads, D // self.num_heads)
-            .permute(0, 2, 1, 3)
-        )
-        q = q * self.scale
-
-        B, Nkv, D = k.shape  # same as v.shape
-        k = (
-            self.inproj_k(k)
-            .reshape(B, Nkv, self.num_heads, D // self.num_heads)
-            .permute(0, 2, 1, 3)
-        )
-        v = (
-            self.inproj_v(v)
-            .reshape(B, Nkv, self.num_heads, D // self.num_heads)
-            .permute(0, 2, 1, 3)
-        )
-
-        attn = q @ k.transpose(-2, -1)  # shape: (B, num_heads, Nq, Nkv)
-        if key_padding_mask is not None:
-            key_padding_mask = key_padding_mask.unsqueeze(1).unsqueeze(
-                2
-            )  # (B, 1, 1, Nkv)
-            attn = attn.masked_fill(key_padding_mask, float('-inf'))
-
-        attn = attn.softmax(dim=-1)
-
-        x = (attn @ v).transpose(1, 2).reshape(B, Nq, D)
-        return x
+        pass
 
 
 def get_1d_sincos_pos_embed_from_grid_torch(embed_dim: int, pos: Tensor) -> Tensor:
@@ -463,8 +353,7 @@ class Panopticon(torch.nn.Module):
         Returns:
             Embeddings.
         """
-        out: Tensor = self.model.forward(x_dict)
-        return out
+        pass
 
 
 class Panopticon_Weights(WeightsEnum):

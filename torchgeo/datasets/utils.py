@@ -218,7 +218,7 @@ class BoundingBox:
 
         .. versionadded:: 0.3
         """
-        return (self.maxx - self.minx) * (self.maxy - self.miny)
+        pass
 
     @property
     def volume(self) -> timedelta:
@@ -231,7 +231,7 @@ class BoundingBox:
 
         .. versionadded:: 0.3
         """
-        return self.area * (self.maxt - self.mint)
+        pass
 
     def intersects(self, other: BoundingBox) -> bool:
         """Whether or not two bounding boxes intersect.

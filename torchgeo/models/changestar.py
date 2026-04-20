@@ -74,13 +74,7 @@ class ChangeMixin(Module):
         Returns:
             a list of bidirected output predictions
         """
-        batch_size = bi_feature.size(0)
-        t1t2 = torch.cat([bi_feature[:, 0, :, :, :], bi_feature[:, 1, :, :, :]], dim=1)
-        t2t1 = torch.cat([bi_feature[:, 1, :, :, :], bi_feature[:, 0, :, :, :]], dim=1)
-
-        c1221 = self.convs(torch.cat([t1t2, t2t1], dim=0))
-        c12, c21 = torch.split(c1221, batch_size, dim=0)
-        return [c12, c21]
+        pass
 
 
 class ChangeStar(Module):
@@ -137,42 +131,7 @@ class ChangeStar(Module):
             a dictionary containing bitemporal semantic segmentation logit and binary
             change detection logit/probability
         """
-        _, t, _, _, _ = x.shape
-        x = rearrange(x, 'b t c h w -> (b t) c h w')
-        # feature extraction
-        bi_feature = self.dense_feature_extractor(x)
-        # semantic segmentation
-        bi_seg_logit = self.seg_classifier(bi_feature)
-        bi_seg_logit = rearrange(bi_seg_logit, '(b t) c h w -> b t c h w', t=t)
-
-        bi_feature = rearrange(bi_feature, '(b t) c h w -> b t c h w', t=t)
-        # change detection
-        c12, c21 = self.changemixin(bi_feature)
-
-        results: dict[str, Tensor] = {}
-        if not self.training:
-            results.update({'bi_seg_logit': bi_seg_logit})
-            match self.inference_mode:
-                case 't1t2':
-                    results.update({'change_prob': c12.sigmoid()})
-                case 't2t1':
-                    results.update({'change_prob': c21.sigmoid()})
-                case 'mean':
-                    results.update(
-                        {
-                            'change_prob': torch.stack([c12, c21], dim=0)
-                            .sigmoid_()
-                            .mean(dim=0)
-                        }
-                    )
-        else:
-            results.update(
-                {
-                    'bi_seg_logit': bi_seg_logit,
-                    'bi_change_logit': torch.stack([c12, c21], dim=1),
-                }
-            )
-        return results
+        pass
 
 
 class ChangeStarFarSeg(ChangeStar):

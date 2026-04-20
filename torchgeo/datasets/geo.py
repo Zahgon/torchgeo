@@ -259,8 +259,7 @@ class GeoDataset(Dataset[Sample], abc.ABC):
         Returns:
             The :term:`coordinate reference system (CRS)`.
         """
-        _crs = cast(CRS, self.index.crs)
-        return _crs
+        pass
 
     @crs.setter
     def crs(self, new_crs: CRS) -> None:
@@ -271,11 +270,7 @@ class GeoDataset(Dataset[Sample], abc.ABC):
         Args:
             new_crs: New :term:`coordinate reference system (CRS)`.
         """
-        if new_crs == self.crs:
-            return
-
-        print(f'Converting {self.__class__.__name__} CRS from {self.crs} to {new_crs}')
-        self.index.to_crs(new_crs, inplace=True)
+        pass
 
     @property
     def res(self) -> tuple[float, float]:
@@ -284,7 +279,7 @@ class GeoDataset(Dataset[Sample], abc.ABC):
         Returns:
             The resolution of the dataset.
         """
-        return self._res
+        pass
 
     @res.setter
     def res(self, new_res: float | tuple[float, float]) -> None:
@@ -294,14 +289,7 @@ class GeoDataset(Dataset[Sample], abc.ABC):
             new_res: New resolution in (xres, yres) format. If a single float is provided, it is used for both
                 the x and y resolution.
         """
-        if isinstance(new_res, int | float):
-            new_res = (new_res, new_res)
-
-        if new_res == self.res:
-            return
-
-        print(f'Converting {self.__class__.__name__} res from {self.res} to {new_res}')
-        self._res = new_res
+        pass
 
     @property
     def files(self) -> list[str]:
@@ -312,31 +300,7 @@ class GeoDataset(Dataset[Sample], abc.ABC):
 
         .. versionadded:: 0.5
         """
-        # Make iterable
-        if isinstance(self.paths, str | os.PathLike):
-            paths: Iterable[Path] = [cast(Path, self.paths)]
-        else:
-            paths = self.paths
-
-        # Using set to remove any duplicates if directories are overlapping
-        files: set[str] = set()
-        for path in paths:
-            if os.path.isdir(path):
-                pathname = os.path.join(path, '**', self.filename_glob)
-                files |= set(glob.iglob(pathname, recursive=True))
-            elif (os.path.isfile(path) or path_is_vsi(path)) and fnmatch.fnmatch(
-                str(path), f'*{self.filename_glob}'
-            ):
-                files.add(str(path))
-            elif not hasattr(self, 'download'):
-                warnings.warn(
-                    f"Could not find any relevant files for provided path '{path}'. "
-                    f'Path was ignored.',
-                    UserWarning,
-                )
-
-        # Sort the output to enforce deterministic behavior.
-        return sorted(files)
+        pass
 
 
 class RasterDataset(GeoDataset):
@@ -420,11 +384,7 @@ class RasterDataset(GeoDataset):
 
         .. versionadded:: 0.6
         """
-        # Based on torch.is_floating_point
-        if self.dtype in [torch.float64, torch.float32, torch.float16, torch.bfloat16]:
-            return Resampling.bilinear
-        else:
-            return Resampling.nearest
+        pass
 
     def __init__(
         self,
@@ -1531,7 +1491,7 @@ class IntersectionDataset(GeoDataset):
         Returns:
             The :term:`coordinate reference system (CRS)`.
         """
-        return self.datasets[0].crs
+        pass
 
     @crs.setter
     def crs(self, new_crs: CRS) -> None:
@@ -1540,9 +1500,7 @@ class IntersectionDataset(GeoDataset):
         Args:
             new_crs: New :term:`coordinate reference system (CRS)`.
         """
-        self.index.to_crs(new_crs, inplace=True)
-        self.datasets[0].crs = new_crs
-        self.datasets[1].crs = new_crs
+        pass
 
     @property
     def res(self) -> tuple[float, float]:
@@ -1551,7 +1509,7 @@ class IntersectionDataset(GeoDataset):
         Returns:
             Resolution of both datasets.
         """
-        return self.datasets[0].res
+        pass
 
     @res.setter
     def res(self, new_res: float | tuple[float, float]) -> None:
@@ -1560,8 +1518,7 @@ class IntersectionDataset(GeoDataset):
         Args:
             new_res: New resolution.
         """
-        self.datasets[0].res = new_res
-        self.datasets[1].res = new_res
+        pass
 
 
 class UnionDataset(GeoDataset):
@@ -1675,7 +1632,7 @@ class UnionDataset(GeoDataset):
         Returns:
             The :term:`coordinate reference system (CRS)`.
         """
-        return self.datasets[0].crs
+        pass
 
     @crs.setter
     def crs(self, new_crs: CRS) -> None:
@@ -1684,9 +1641,7 @@ class UnionDataset(GeoDataset):
         Args:
             new_crs: New :term:`coordinate reference system (CRS)`.
         """
-        self.index.to_crs(new_crs, inplace=True)
-        self.datasets[0].crs = new_crs
-        self.datasets[1].crs = new_crs
+        pass
 
     @property
     def res(self) -> tuple[float, float]:
@@ -1695,7 +1650,7 @@ class UnionDataset(GeoDataset):
         Returns:
             The resolution of both datasets.
         """
-        return self.datasets[0].res
+        pass
 
     @res.setter
     def res(self, new_res: float | tuple[float, float]) -> None:
@@ -1704,5 +1659,4 @@ class UnionDataset(GeoDataset):
         Args:
             new_res: New resolution.
         """
-        self.datasets[0].res = new_res
-        self.datasets[1].res = new_res
+        pass

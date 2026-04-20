@@ -219,48 +219,7 @@ To create a dataset containing both, use:
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        bands = self.bands
-
-        if len(bands) == 1:
-            # Only horizontal or vertical receive, plot as grayscale
-
-            image = sample['image'][0]
-            image = torch.clamp(image, min=0, max=1)
-
-            title = f'({bands[0]})'
-        else:
-            # Both horizontal and vertical receive, plot as RGB
-
-            # Deal with reverse order
-            if bands in [['HV', 'HH'], ['VH', 'VV']]:
-                bands = bands[::-1]
-                sample['image'] = torch.flip(sample['image'], dims=[0])
-
-            co_polarization = sample['image'][0]  # transmit == receive
-            cross_polarization = sample['image'][1]  # transmit != receive
-            ratio = co_polarization / cross_polarization
-
-            # https://gis.stackexchange.com/a/400780/123758
-            co_polarization = torch.clamp(co_polarization / 0.3, min=0, max=1)
-            cross_polarization = torch.clamp(cross_polarization / 0.05, min=0, max=1)
-            ratio = torch.clamp(ratio / 25, min=0, max=1)
-
-            image = torch.stack((co_polarization, cross_polarization, ratio), dim=-1)
-
-            title = '({0}, {1}, {0}/{1})'.format(*bands)
-
-        fig, ax = plt.subplots(1, 1, figsize=(4, 4))
-
-        ax.imshow(image)
-        ax.axis('off')
-
-        if show_titles:
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass
 
 
 class Sentinel2(Sentinel):
@@ -438,27 +397,4 @@ class Sentinel2(Sentinel):
            Method now takes a sample dict, not a Tensor. Additionally, possible to
            show subplot titles and/or use a custom suptitle.
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        image = sample['image'][rgb_indices].permute(1, 2, 0)
-        # DN = 10000 * REFLECTANCE
-        # https://docs.sentinel-hub.com/api/latest/data/sentinel-2-l2a/
-        image = torch.clamp(image / 10000, min=0, max=1)
-
-        fig, ax = plt.subplots(1, 1, figsize=(4, 4))
-
-        ax.imshow(image)
-        ax.axis('off')
-
-        if show_titles:
-            ax.set_title('Image')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

@@ -349,24 +349,4 @@ class MillionAID(NonGeoDataset):
             a matplotlib Figure with the rendered sample
 
         """
-        image = np.rollaxis(sample['image'].numpy(), 0, 3)
-        labels = [self.classes[cast(int, label)] for label in sample['label']]
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction_labels = [
-                self.classes[cast(int, label)] for label in sample['prediction']
-            ]
-
-        fig, ax = plt.subplots(figsize=(4, 4))
-        ax.imshow(image)
-        ax.axis('off')
-        if show_titles:
-            title = f'Label: {labels}'
-            if showing_predictions:
-                title += f'\nPrediction: {prediction_labels}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass

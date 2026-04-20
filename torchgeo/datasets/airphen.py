@@ -57,24 +57,4 @@ class Airphen(RasterDataset):
         Raises:
             RGBBandsMissingError: If *bands* does not include all RGB bands.
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        image = sample['image'][rgb_indices].permute(1, 2, 0).float()
-        image = quantile_normalization(image)
-
-        fig, ax = plt.subplots(1, 1, figsize=(4, 4))
-        ax.imshow(image)
-        ax.axis('off')
-
-        if show_titles:
-            ax.set_title('Image')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

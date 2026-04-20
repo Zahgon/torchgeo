@@ -68,11 +68,4 @@ class Vaihingen2DDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit', 'validate']:
-            self.dataset = Vaihingen2D(split='train', **self.kwargs)
-            generator = torch.Generator().manual_seed(0)
-            self.train_dataset, self.val_dataset = random_split(
-                self.dataset, [1 - self.val_split_pct, self.val_split_pct], generator
-            )
-        if stage in ['test']:
-            self.test_dataset = Vaihingen2D(split='test', **self.kwargs)
+        pass

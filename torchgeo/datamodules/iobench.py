@@ -49,17 +49,4 @@ class IOBenchDataModule(GeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        self.dataset = IOBench(**self.kwargs)
-
-        if stage in ['fit']:
-            self.train_sampler = RandomGeoSampler(
-                self.dataset, self.patch_size, self.length
-            )
-        if stage in ['fit', 'validate']:
-            self.val_sampler = GridGeoSampler(
-                self.dataset, self.patch_size, self.patch_size
-            )
-        if stage in ['test']:
-            self.test_sampler = GridGeoSampler(
-                self.dataset, self.patch_size, self.patch_size
-            )
+        pass

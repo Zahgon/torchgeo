@@ -84,29 +84,7 @@ class Sentinel2CDLDataModule(GeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        self.sentinel2 = Sentinel2(**self.sentinel2_kwargs)
-        self.cdl = CDL(**self.cdl_kwargs)
-        self.dataset = self.sentinel2 & self.cdl
-
-        generator = torch.Generator().manual_seed(0)
-
-        (self.train_dataset, self.val_dataset, self.test_dataset) = (
-            random_grid_cell_assignment(
-                self.dataset, [0.8, 0.1, 0.1], grid_size=8, generator=generator
-            )
-        )
-        if stage in ['fit']:
-            self.train_batch_sampler = RandomBatchGeoSampler(
-                self.train_dataset, self.patch_size, self.batch_size, self.length
-            )
-        if stage in ['fit', 'validate']:
-            self.val_sampler = GridGeoSampler(
-                self.val_dataset, self.patch_size, self.patch_size
-            )
-        if stage in ['test']:
-            self.test_sampler = GridGeoSampler(
-                self.test_dataset, self.patch_size, self.patch_size
-            )
+        pass
 
     def plot(self, *args: Any, **kwargs: Any) -> Figure:
         """Run CDL plot method.
@@ -118,4 +96,4 @@ class Sentinel2CDLDataModule(GeoDataModule):
         Returns:
             A matplotlib Figure with the image, ground truth, and predictions.
         """
-        return self.cdl.plot(*args, **kwargs)
+        pass

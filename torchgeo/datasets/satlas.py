@@ -719,36 +719,4 @@ class SatlasPretrain(NonGeoDataset):
         Returns:
             A matplotlib Figure with the rendered sample.
         """
-        images = []
-        titles = []
-        for key, value in sample.items():
-            match key.split('_', 1):
-                case ['image', 'landsat']:
-                    images.append(rearrange(value[[3, 2, 1]], 'c h w -> h w c') / 255)
-                    titles.append('Landsat 8/9')
-                case ['image', 'naip']:
-                    images.append(rearrange(value[:3], 'c h w -> h w c') / 255)
-                    titles.append('NAIP')
-                case ['image', 'sentinel1']:
-                    images.extend([value[0] / 255, value[1] / 255])
-                    titles.extend(['Sentinel-1 VH', 'Sentinel-1 VV'])
-                case ['image', 'sentinel2']:
-                    images.append(rearrange(value[:3], 'c h w -> h w c') / 255)
-                    titles.append('Sentinel-2')
-                case ['mask' | 'prediction', label]:
-                    cmap = torch.tensor(TASKS[label]['colors'])
-                    images.append(cmap[value])
-                    titles.append(label.replace('_', ' ').capitalize())
-
-        fig, ax = plt.subplots(ncols=len(images), squeeze=False)
-        for i, (image, title) in enumerate(zip(images, titles)):
-            ax[0, i].imshow(image)
-            ax[0, i].axis('off')
-
-            if show_titles:
-                ax[0, i].set_title(title)
-
-        if suptitle is not None:
-            fig.suptitle(suptitle)
-
-        return fig
+        pass

@@ -157,24 +157,4 @@ class PatternNet(NonGeoClassificationDataset):
 
         .. versionadded:: 0.2
         """
-        image, label = sample['image'], cast(int, sample['label'].item())
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction = cast(int, sample['prediction'].item())
-
-        fig, ax = plt.subplots(1, 1, figsize=(10, 10))
-
-        ax.imshow(image.permute(1, 2, 0))
-        ax.axis('off')
-
-        if show_titles:
-            title = f'Label: {self.classes[label]}'
-            if showing_predictions:
-                title += f'\nPrediction: {self.classes[prediction]}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

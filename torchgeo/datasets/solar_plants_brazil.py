@@ -179,41 +179,4 @@ class SolarPlantsBrazil(NonGeoDataset):
         Returns:
             A matplotlib Figure with the rendered image and mask.
         """
-        image = sample['image']
-        mask = sample['mask']
-        show_prediction = 'prediction' in sample
-
-        # Use RGB only
-        if image.shape[0] == 4:
-            image = image[:3]
-
-        # Normalize for display
-        image_np = image.numpy()
-        max_val = np.max(image_np)
-        if max_val > 0:
-            image_np = image_np / max_val
-        image_np = np.transpose(image_np, (1, 2, 0))
-
-        mask_np = mask.squeeze().numpy()
-
-        ncols = 3 if show_prediction else 2
-        fig, axs = plt.subplots(1, ncols, figsize=(5 * ncols, 5))
-        axs[0].imshow(image_np)
-        axs[0].set_title('RGB Image')
-        axs[0].axis('off')
-
-        axs[1].imshow(mask_np, cmap='gray')
-        axs[1].set_title('Mask')
-        axs[1].axis('off')
-
-        if show_prediction:
-            pred_np = sample['prediction'].squeeze().numpy()
-            axs[2].imshow(pred_np, cmap='gray')
-            axs[2].set_title('Prediction')
-            axs[2].axis('off')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        plt.tight_layout()
-        return fig
+        pass

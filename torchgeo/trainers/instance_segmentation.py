@@ -136,16 +136,7 @@ class InstanceSegmentationTask(BaseTask):
         Returns:
             The loss tensor.
         """
-        x = batch['image']
-        y = {
-            'boxes': batch['bbox_xyxy'],
-            'labels': batch['label'],
-            'masks': batch['mask'],
-        }
-        loss_dict = self(x.unbind(), unbind_samples(y))
-        self.log_dict(loss_dict, batch_size=len(x))
-        loss: Tensor = sum(loss_dict.values())
-        return loss
+        pass
 
     def validation_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -157,59 +148,7 @@ class InstanceSegmentationTask(BaseTask):
             batch_idx: Integer displaying index of this batch.
             dataloader_idx: Index of the current dataloader.
         """
-        x = batch['image']
-        y = {
-            'boxes': batch['bbox_xyxy'],
-            'labels': batch['label'],
-            'masks': batch['mask'],
-        }
-        y_hat = self(x.unbind())
-        for pred in y_hat:
-            pred['masks'] = (pred['masks'] > 0.5).squeeze(1).to(torch.uint8)
-
-        metrics = self.val_metrics(y_hat, unbind_samples(y))
-
-        # https://github.com/Lightning-AI/torchmetrics/pull/1832#issuecomment-1623890714
-        metrics.pop('val_classes', None)
-
-        self.log_dict(metrics, batch_size=len(x))
-
-        if (
-            batch_idx < 10
-            and hasattr(self.trainer, 'datamodule')
-            and isinstance(self.trainer.datamodule, BaseDataModule)
-            and self.logger
-            and hasattr(self.logger, 'experiment')
-            and hasattr(self.logger.experiment, 'add_figure')
-        ):
-            datamodule = self.trainer.datamodule
-            aug = K.AugmentationSequential(
-                K.Denormalize(datamodule.mean, datamodule.std),
-                data_keys=None,
-                keepdim=True,
-            )
-            batch = aug(batch)
-
-            batch['prediction_bbox_xyxy'] = [pred['boxes'].cpu() for pred in y_hat]
-            batch['prediction_mask'] = [pred['masks'].cpu() for pred in y_hat]
-            batch['prediction_label'] = [pred['labels'].cpu() for pred in y_hat]
-            batch['prediction_score'] = [pred['scores'].cpu() for pred in y_hat]
-            batch['image'] = batch['image'].cpu()
-
-            sample = unbind_samples(batch)[0]
-
-            fig: Figure | None = None
-            try:
-                fig = datamodule.plot(sample)
-            except RGBBandsMissingError:
-                pass
-
-            if fig:
-                summary_writer = self.logger.experiment
-                summary_writer.add_figure(
-                    f'image/{batch_idx}', fig, global_step=self.global_step
-                )  # ty: ignore[call-non-callable]
-                plt.close()
+        pass
 
     def test_step(self, batch: Sample, batch_idx: int, dataloader_idx: int = 0) -> None:
         """Compute the test metrics.
@@ -219,22 +158,7 @@ class InstanceSegmentationTask(BaseTask):
             batch_idx: Integer displaying index of this batch.
             dataloader_idx: Index of the current dataloader.
         """
-        x = batch['image']
-        y = {
-            'boxes': batch['bbox_xyxy'],
-            'labels': batch['label'],
-            'masks': batch['mask'],
-        }
-        y_hat = self(x.unbind())
-        for pred in y_hat:
-            pred['masks'] = (pred['masks'] > 0.5).squeeze(1).to(torch.uint8)
-
-        metrics = self.test_metrics(y_hat, unbind_samples(y))
-
-        # https://github.com/Lightning-AI/torchmetrics/pull/1832#issuecomment-1623890714
-        metrics.pop('test_classes', None)
-
-        self.log_dict(metrics, batch_size=len(x))
+        pass
 
     def predict_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -249,14 +173,4 @@ class InstanceSegmentationTask(BaseTask):
         Returns:
             Output predicted masks.
         """
-        x = batch['image']
-        y_hat: list[dict[str, Tensor]] = self(x.unbind())
-
-        for pred in y_hat:
-            keep = pred['scores'] > 0.05
-            pred['boxes'] = pred['boxes'][keep]
-            pred['labels'] = pred['labels'][keep]
-            pred['scores'] = pred['scores'][keep]
-            pred['masks'] = (pred['masks'] > 0.5).squeeze(1).to(torch.uint8)[keep]
-
-        return y_hat
+        pass

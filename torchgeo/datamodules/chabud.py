@@ -74,6 +74,4 @@ class ChaBuDDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit', 'validate']:
-            self.train_dataset = ChaBuD(split='train', **self.kwargs)
-            self.val_dataset = ChaBuD(split='val', **self.kwargs)
+        pass

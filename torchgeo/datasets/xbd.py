@@ -254,41 +254,7 @@ class xBD(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        ncols = 2
-        image1 = draw_semantic_segmentation_masks(
-            sample['image'][0], sample['mask'], alpha=alpha, colors=list(self.colormap)
-        )
-        image2 = draw_semantic_segmentation_masks(
-            sample['image'][1], sample['mask'], alpha=alpha, colors=list(self.colormap)
-        )
-        if 'prediction' in sample:
-            ncols += 1
-            image3 = draw_semantic_segmentation_masks(
-                sample['image'][1],
-                sample['prediction'],
-                alpha=alpha,
-                colors=list(self.colormap),
-            )
-
-        fig, axs = plt.subplots(ncols=ncols, figsize=(ncols * 10, 10))
-        axs[0].imshow(image1)
-        axs[0].axis('off')
-        axs[1].imshow(image2)
-        axs[1].axis('off')
-        if ncols > 2:
-            axs[2].imshow(image3)
-            axs[2].axis('off')
-
-        if show_titles:
-            axs[0].set_title('Pre disaster')
-            axs[1].set_title('Post disaster')
-            if ncols > 2:
-                axs[2].set_title('Predictions')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass
 
 
 @deprecated('Use torchgeo.datasets.xBD instead')

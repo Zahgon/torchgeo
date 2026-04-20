@@ -247,43 +247,4 @@ class L7Irish(IntersectionDataset):
         Raises:
             RGBBandsMissingError: If *bands* does not include all RGB bands.
         """
-        rgb_indices = []
-        for band in self.image.rgb_bands:
-            if band in self.image.bands:
-                rgb_indices.append(self.image.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        image = sample['image'][rgb_indices].permute(1, 2, 0)
-
-        # Stretch to the full range
-        image = (image - image.min()) / (image.max() - image.min())
-
-        mask = sample['mask'].numpy().astype('uint8').squeeze()
-
-        num_panels = 2
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            predictions = sample['prediction'].numpy().astype('uint8').squeeze()
-            num_panels += 1
-
-        kwargs = {'cmap': 'gray', 'vmin': 0, 'vmax': 4, 'interpolation': 'none'}
-        fig, axs = plt.subplots(1, num_panels, figsize=(num_panels * 4, 5))
-        axs[0].imshow(image)
-        axs[0].axis('off')
-        axs[1].imshow(mask, **kwargs)
-        axs[1].axis('off')
-        if show_titles:
-            axs[0].set_title('Image')
-            axs[1].set_title('Mask')
-
-        if showing_predictions:
-            axs[2].imshow(predictions, **kwargs)
-            axs[2].axis('off')
-            if show_titles:
-                axs[2].set_title('Predictions')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

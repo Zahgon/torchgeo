@@ -64,16 +64,4 @@ class NAIP(RasterDataset):
            Method now takes a sample dict, not a Tensor. Additionally, possible to
            show subplot titles and/or use a custom suptitle.
         """
-        image = sample['image'][0:3, :, :].permute(1, 2, 0)
-
-        fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(4, 4))
-
-        ax.imshow(image)
-        ax.axis('off')
-        if show_titles:
-            ax.set_title('Image')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

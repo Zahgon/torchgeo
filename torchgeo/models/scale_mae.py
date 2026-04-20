@@ -35,20 +35,7 @@ def get_2d_sincos_pos_embed_with_resolution(
     Returns:
         Spatial resolution aware positional embeddings (Ph * Pw, D).
     """
-    device, dtype = res.device, res.dtype
-    grid_h = torch.arange(grid_size, dtype=dtype, device=device)
-    grid_w = torch.arange(grid_size, dtype=dtype, device=device)
-    grid: Tensor = torch.stack(torch.meshgrid(grid_w, grid_h, indexing='xy'), dim=0)
-    grid = torch.einsum('chw,n->cnhw', grid, res)
-    _, n, h, w = grid.shape
-    pos_embed = get_2d_sincos_pos_embed_from_grid_torch(embed_dim, grid)
-    pos_embed = pos_embed.reshape(n, h * w, embed_dim)
-    if cls_token:
-        pos_embed = torch.cat(
-            [torch.zeros([n, 1, embed_dim], dtype=dtype, device=device), pos_embed],
-            dim=1,
-        )
-    return pos_embed
+    pass
 
 
 def get_2d_sincos_pos_embed_from_grid_torch(embed_dim: int, grid: Tensor) -> Tensor:
@@ -61,11 +48,7 @@ def get_2d_sincos_pos_embed_from_grid_torch(embed_dim: int, grid: Tensor) -> Ten
     Returns:
         2D sin-cos positional embeddings (Ph * Pw, D).
     """
-    assert embed_dim % 2 == 0
-    emb_h = get_1d_sincos_pos_embed_from_grid_torch(embed_dim // 2, grid[0])
-    emb_w = get_1d_sincos_pos_embed_from_grid_torch(embed_dim // 2, grid[1])
-    emb = torch.cat([emb_h, emb_w], dim=1)
-    return emb
+    pass
 
 
 def get_1d_sincos_pos_embed_from_grid_torch(embed_dim: int, pos: Tensor) -> Tensor:
@@ -120,24 +103,7 @@ class ScaleMAE(VisionTransformer):
 
     def _pos_embed(self, x: Tensor) -> Tensor:
         """Apply GSD positional embeddings to the input tensor."""
-        res = torch.tensor(self.res, dtype=x.dtype, device=x.device)
-        res = res.repeat(x.shape[0])
-        pos_embed = (
-            get_2d_sincos_pos_embed_with_resolution(
-                self.embed_dim,
-                int(self.patch_embed.num_patches**0.5),
-                res,
-                cls_token=True,
-            )
-            .to(x.dtype)
-            .to(x.device)
-        )
-        if self.cls_token is not None:
-            cls_tokens = self.cls_token.expand(x.shape[0], -1, -1)
-            x = torch.cat((cls_tokens, x), dim=1)
-        x = x + pos_embed
-        x = self.pos_drop(x)
-        return x
+        pass
 
 
 def interpolate_pos_embed(

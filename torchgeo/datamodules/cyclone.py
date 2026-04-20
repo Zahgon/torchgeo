@@ -42,12 +42,4 @@ class TropicalCycloneDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit', 'validate']:
-            dataset = TropicalCyclone(split='train', **self.kwargs)
-            train_indices, val_indices = group_shuffle_split(
-                dataset.features['Storm ID'], test_size=0.2, random_state=0
-            )
-            self.train_dataset = Subset(dataset, train_indices)
-            self.val_dataset = Subset(dataset, val_indices)
-        if stage in ['test']:
-            self.test_dataset = TropicalCyclone(split='test', **self.kwargs)
+        pass

@@ -73,14 +73,4 @@ class FieldsOfTheWorldDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', or 'test'.
         """
-        if stage in ['fit', 'validate']:
-            self.train_dataset = FieldsOfTheWorld(
-                split='train', countries=self.train_countries, **self.kwargs
-            )
-            self.val_dataset = FieldsOfTheWorld(
-                split='val', countries=self.val_countries, **self.kwargs
-            )
-        if stage in ['test']:
-            self.test_dataset = FieldsOfTheWorld(
-                split='test', countries=self.test_countries, **self.kwargs
-            )
+        pass

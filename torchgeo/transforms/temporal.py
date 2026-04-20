@@ -53,7 +53,7 @@ class Rearrange(GeometricAugmentationBase3D):
         Returns:
             The rearranged tensor.
         """
-        return rearrange(input, *flags['args'], **flags['kwargs'])
+        pass
 
     def compute_transformation(
         self, input: Tensor, params: dict[str, Tensor], flags: dict[str, Any]
@@ -68,5 +68,4 @@ class Rearrange(GeometricAugmentationBase3D):
         Returns:
             the transformation
         """
-        out = self.identity_matrix(input)
-        return out
+        pass

@@ -59,14 +59,4 @@ class SubstationDataModule(NonGeoDataModule):
         Args:
             stage: One of 'fit', 'validate', 'test', or 'predict'.
         """
-        dataset = Substation(**self.kwargs)
-
-        generator = torch.Generator().manual_seed(0)
-        total_len = len(dataset)
-        val_len = int(total_len * self.val_split_pct)
-        test_len = int(total_len * self.test_split_pct)
-        train_len = total_len - val_len - test_len
-
-        self.train_dataset, self.val_dataset, self.test_dataset = random_split(
-            dataset, [train_len, val_len, test_len], generator
-        )
+        pass

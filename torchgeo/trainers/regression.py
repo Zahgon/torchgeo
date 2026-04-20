@@ -161,19 +161,7 @@ class RegressionTask(BaseTask):
         Returns:
             The loss tensor.
         """
-        x = batch['image']
-        batch_size = x.shape[0]
-        # TODO: remove .to(...) once we have a real pixelwise regression dataset
-        y = batch[self.target_key].to(torch.float)
-        y_hat = self(x)
-        if y_hat.ndim != y.ndim:
-            y = y.unsqueeze(dim=1)
-        loss: Tensor = self.criterion(y_hat, y)
-        self.log('train_loss', loss, batch_size=batch_size)
-        self.train_metrics(y_hat, y)
-        self.log_dict(self.train_metrics, batch_size=batch_size)
-
-        return loss
+        pass
 
     def validation_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -185,53 +173,7 @@ class RegressionTask(BaseTask):
             batch_idx: Integer displaying index of this batch.
             dataloader_idx: Index of the current dataloader.
         """
-        x = batch['image']
-        batch_size = x.shape[0]
-        # TODO: remove .to(...) once we have a real pixelwise regression dataset
-        y = batch[self.target_key].to(torch.float)
-        y_hat = self(x)
-        if y_hat.ndim != y.ndim:
-            y = y.unsqueeze(dim=1)
-        loss = self.criterion(y_hat, y)
-        self.log('val_loss', loss, batch_size=batch_size)
-        self.val_metrics(y_hat, y)
-        self.log_dict(self.val_metrics, batch_size=batch_size)
-
-        if (
-            batch_idx < 10
-            and hasattr(self.trainer, 'datamodule')
-            and isinstance(self.trainer.datamodule, BaseDataModule)
-            and self.logger
-            and hasattr(self.logger, 'experiment')
-            and hasattr(self.logger.experiment, 'add_figure')
-        ):
-            datamodule = self.trainer.datamodule
-            aug = K.AugmentationSequential(
-                K.Denormalize(datamodule.mean, datamodule.std),
-                data_keys=None,
-                keepdim=True,
-            )
-            batch = aug(batch)
-            if self.target_key == 'mask':
-                y = y.squeeze(dim=1)
-                y_hat = y_hat.squeeze(dim=1)
-            batch['prediction'] = y_hat
-            for key in ['image', self.target_key, 'prediction']:
-                batch[key] = batch[key].cpu()
-            sample = unbind_samples(batch)[0]
-
-            fig: Figure | None = None
-            try:
-                fig = datamodule.plot(sample)
-            except RGBBandsMissingError:
-                pass
-
-            if fig:
-                summary_writer = self.logger.experiment
-                summary_writer.add_figure(
-                    f'image/{batch_idx}', fig, global_step=self.global_step
-                )  # ty: ignore[call-non-callable]
-                plt.close()
+        pass
 
     def test_step(self, batch: Sample, batch_idx: int, dataloader_idx: int = 0) -> None:
         """Compute the test loss and additional metrics.
@@ -241,17 +183,7 @@ class RegressionTask(BaseTask):
             batch_idx: Integer displaying index of this batch.
             dataloader_idx: Index of the current dataloader.
         """
-        x = batch['image']
-        batch_size = x.shape[0]
-        # TODO: remove .to(...) once we have a real pixelwise regression dataset
-        y = batch[self.target_key].to(torch.float)
-        y_hat = self(x)
-        if y_hat.ndim != y.ndim:
-            y = y.unsqueeze(dim=1)
-        loss = self.criterion(y_hat, y)
-        self.log('test_loss', loss, batch_size=batch_size)
-        self.test_metrics(y_hat, y)
-        self.log_dict(self.test_metrics, batch_size=batch_size)
+        pass
 
     def predict_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -266,9 +198,7 @@ class RegressionTask(BaseTask):
         Returns:
             Output predicted probabilities.
         """
-        x = batch['image']
-        y_hat: Tensor = self(x)
-        return y_hat
+        pass
 
 
 class PixelwiseRegressionTask(RegressionTask):

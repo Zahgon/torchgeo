@@ -359,26 +359,7 @@ class SSL4EOL(SSL4EO):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        fig, axes = plt.subplots(
-            ncols=self.seasons, squeeze=False, figsize=(4 * self.seasons, 4)
-        )
-        num_bands = len(self.metadata[self.split]['all_bands'])
-        rgb_bands = self.metadata[self.split]['rgb_bands']
-
-        for i in range(self.seasons):
-            image = sample['image'][i * num_bands : (i + 1) * num_bands].byte()
-
-            image = image[rgb_bands].permute(1, 2, 0)
-            axes[0, i].imshow(image)
-            axes[0, i].axis('off')
-
-            if show_titles:
-                axes[0, i].set_title(f'Split {self.split}, Season {i + 1}')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass
 
 
 class SSL4EOS12(SSL4EO):
@@ -698,31 +679,4 @@ class SSL4EOS12(SSL4EO):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        nrows = 2 if self.split == 's1' else 1
-        fig, axes = plt.subplots(
-            nrows=nrows,
-            ncols=self.seasons,
-            squeeze=False,
-            figsize=(4 * self.seasons, 4 * nrows),
-        )
-
-        for i in range(self.seasons):
-            image = sample['image'][i * len(self.bands) : (i + 1) * len(self.bands)]
-
-            if self.split == 's1':
-                axes[0, i].imshow(image[0])
-                axes[1, i].imshow(image[1])
-            else:
-                image = image[[3, 2, 1]].permute(1, 2, 0)
-                image = torch.clamp(image / 3000, min=0, max=1)
-                axes[0, i].imshow(image)
-
-            axes[0, i].axis('off')
-
-            if show_titles:
-                axes[0, i].set_title(f'Split {self.split}, Season {i + 1}')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

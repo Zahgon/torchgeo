@@ -128,9 +128,7 @@ def pi_resize_patch_embed(
     resize_matrix_pinv = resize_matrix_pinv.to(patch_embed.device)
 
     def resample_patch_embed(patch_embed: Tensor) -> Tensor:
-        h, w = new_patch_size
-        resampled_kernel = resize_matrix_pinv @ patch_embed.reshape(-1)
-        return rearrange(resampled_kernel, '(h w) -> h w', h=h, w=w)
+        pass
 
     v_resample_patch_embed = vmap(vmap(resample_patch_embed, 0, 0), 1, 1)
 
@@ -177,37 +175,7 @@ class FourierExpansion(nn.Module):
         Returns:
             Fourier series-style expansion of `x` of shape `(..., n, d)`.
         """
-        # If the input is not within the configured range, the embedding might be ambiguous!
-        in_range = torch.logical_and(
-            self.lower <= x.abs(), torch.all(x.abs() <= self.upper)
-        )
-        # Allow zeros to pass through.
-        in_range_or_zero = torch.all(torch.logical_or(in_range, x == 0))
-        if self.assert_range and not in_range_or_zero:
-            raise AssertionError(
-                f'The input tensor is not within the configured range'
-                f' `[{self.lower}, {self.upper}]`.'
-            )
-
-        # We will use half of the dimensionality for `sin` and the other half for `cos`.
-        if not (d % 2 == 0):
-            raise ValueError('The dimensionality must be a multiple of two.')
-
-        # Always perform the expansion with `float64`s to avoid numerical accuracy shenanigans.
-        x = x.double()
-
-        wavelengths = torch.logspace(
-            math.log10(self.lower),
-            math.log10(self.upper),
-            d // 2,
-            base=10,
-            device=x.device,
-            dtype=x.dtype,
-        )
-        prod = torch.einsum('...i,j->...ij', x, 2 * np.pi / wavelengths)
-        encoding = torch.cat((torch.sin(prod), torch.cos(prod)), dim=-1)
-
-        return encoding.float()  # Cast to `float32` to avoid incompatibilities.
+        pass
 
 
 class DynamicPatchEmbed(nn.Module):
@@ -270,8 +238,7 @@ class DynamicPatchEmbed(nn.Module):
         Returns:
             Dynamic weights.
         """
-        dynamic_weights: Tensor = self.weight_generator(waves)
-        return dynamic_weights
+        pass
 
     def weight_init(self, m: object) -> None:
         """Initialize weights of a single layer.
@@ -279,10 +246,7 @@ class DynamicPatchEmbed(nn.Module):
         Args:
             m: A single layer.
         """
-        if isinstance(m, nn.Linear):
-            init.xavier_uniform_(m.weight)
-            if m.bias is not None:
-                m.bias.data.fill_(0.01)
+        pass
 
     def _init_weights(self) -> None:
         """Initialize weights of all layers."""
@@ -317,49 +281,7 @@ class DynamicPatchEmbed(nn.Module):
             ValueError: When *input_mode=='spectral'* and *wavelengths* or *bandwidths* is missing,
                 or when *input_mode=='variable'* and *language_embed* is missing.
         """
-        if self.input_mode == 'spectral':
-            if wavelengths is None or bandwidths is None:
-                msg = 'For spectral hypernet, wavelengths and bandwidths must be provided.'
-                raise ValueError(msg)
-
-            emb_central = self.spectrum_central_expansion(wavelengths, self.hyper_dim)
-            emb_bandwidth = self.spectrum_bandwidth_expansion(
-                bandwidths, self.hyper_dim
-            )
-            waves = emb_central + emb_bandwidth
-        elif self.input_mode == 'variable':
-            if language_embed is None:
-                msg = 'For variable hypernet, language_embed must be provided.'
-                raise ValueError(msg)
-
-            # Expand dims to match batch size.
-            waves = self.language_proj(language_embed.unsqueeze(0))
-
-        waves = self.fclayer(waves)
-        weight, bias = self._get_weights(waves)
-        inplanes = waves.size(0)
-        dynamic_weight = weight.view(
-            inplanes, self.kernel_size, self.kernel_size, self.embed_dim
-        )
-        dynamic_weight = dynamic_weight.permute(3, 0, 1, 2)
-
-        if kernel_size is not None and self.kernel_size != kernel_size:
-            dynamic_weight = pi_resize_patch_embed(
-                dynamic_weight, (kernel_size, kernel_size)
-            )
-        else:
-            kernel_size = self.kernel_size
-
-        if bias is not None:
-            bias = bias.view(self.embed_dim) * self.scaler
-
-        weights = dynamic_weight * self.scaler
-
-        dynamic_out = F.conv2d(
-            x, weights, bias=bias, stride=kernel_size, padding=1, dilation=1
-        )
-        x = dynamic_out.flatten(2).transpose(1, 2)
-        return x
+        pass
 
 
 class CopernicusFM(nn.Module):
@@ -519,25 +441,7 @@ class CopernicusFM(nn.Module):
         Returns:
             Coordinate position embedding.
         """
-        coord_embed_lon = self.coord_expansion(lons + 180, embed_dim // 2)
-        coord_embed_lat = self.coord_expansion(lats + 90, embed_dim // 2)
-        coord_embed = torch.cat([coord_embed_lon, coord_embed_lat], dim=-1)
-
-        if coord_embed.shape[-1] < embed_dim:
-            # pad zeros
-            coord_embed = torch.cat(
-                (
-                    coord_embed,
-                    torch.zeros(
-                        coord_embed.shape[0],
-                        embed_dim - coord_embed.shape[-1],
-                        device=coord_embed.device,
-                    ),
-                ),
-                dim=-1,
-            )
-
-        return coord_embed.unsqueeze(1)  # [B,1,D]
+        pass
 
     def get_area_pos_embed(self, areas: Tensor, embed_dim: int) -> Tensor:
         """Geospatial area position embedding.
@@ -549,9 +453,7 @@ class CopernicusFM(nn.Module):
         Returns:
             Area position embedding.
         """
-        scale_embed: Tensor = self.scale_expansion(areas, embed_dim)  # B, D
-        scale_embed = scale_embed.unsqueeze(1)  # [B,1,D]
-        return scale_embed
+        pass
 
     def get_time_pos_embed(self, times: Tensor, embed_dim: int) -> Tensor:
         """Geotemporal position embedding.
@@ -563,9 +465,7 @@ class CopernicusFM(nn.Module):
         Returns:
             Temporal position embedding.
         """
-        time_embed: Tensor = self.time_expansion(times, embed_dim)  # B, D
-        time_embed = time_embed.unsqueeze(1)  # [B,1,D]
-        return time_embed
+        pass
 
     def forward_features(
         self,
@@ -597,72 +497,7 @@ class CopernicusFM(nn.Module):
         Returns:
             Output mini-batch.
         """
-        if input_mode == 'spectral':
-            wvs = torch.tensor(wavelengths, device=x.device).float()
-            bws = torch.tensor(bandwidths, device=x.device).float()
-            x = self.patch_embed_spectral(
-                x, wavelengths=wvs, bandwidths=bws, kernel_size=kernel_size
-            )
-        elif input_mode == 'variable':
-            x = self.patch_embed_variable(
-                x, language_embed=language_embed, kernel_size=kernel_size
-            )
-
-        # resize pos embed
-        num_patches = x.size(1)
-        num_patches_sqrt = int(math.sqrt(num_patches))
-        num_patches_sqrt_origin = int(math.sqrt(self.num_patches))
-        pos_embed = resize_abs_pos_embed(
-            self.pos_embed,
-            num_patches_sqrt,
-            (num_patches_sqrt_origin, num_patches_sqrt_origin),
-            num_prefix_tokens=1,
-        )
-
-        # coord, scale and time pos embed
-        lons, lats, times, areas = (
-            metadata[:, 0],
-            metadata[:, 1],
-            metadata[:, 2],
-            metadata[:, 3],
-        )
-        embed_dim = pos_embed.shape[-1]
-        if torch.isnan(lons).any() or torch.isnan(lats).any():
-            coord_embed: nn.Parameter | Tensor = self.coord_token
-        else:
-            coord_embed = self.get_coord_pos_embed(lons, lats, embed_dim)
-        coord_embed = self.coord_fc(coord_embed)
-        if torch.isnan(areas).any():
-            area_embed: nn.Parameter | Tensor = self.scale_token
-        else:
-            area_embed = self.get_area_pos_embed(areas, embed_dim)
-        area_embed = self.scale_fc(area_embed)
-        if torch.isnan(times).any():
-            time_embed: nn.Parameter | Tensor = self.time_token
-        else:
-            time_embed = self.get_time_pos_embed(times, embed_dim)
-        time_embed = self.time_fc(time_embed)
-        pos_embed = pos_embed + coord_embed + area_embed + time_embed
-
-        # add pos embed w/o cls token
-        x = x + pos_embed[:, 1:, :]
-
-        # append cls token
-        cls_token = self.cls_token + pos_embed[:, :1, :]
-        cls_tokens = cls_token.expand(x.shape[0], -1, -1)
-        x = torch.cat((cls_tokens, x), dim=1)
-
-        # apply Transformer blocks
-        for block in self.blocks:
-            x = block(x)
-
-        if self.global_pool:
-            x = x[:, 1:, :].mean(dim=1)  # global pool without cls token
-            outcome: Tensor = self.fc_norm(x)
-        else:
-            x = self.norm(x)
-            outcome = x[:, 0]
-        return outcome
+        pass
 
     def forward_head(self, x: Tensor, pre_logits: bool = False) -> Tensor:
         """Forward pass of the attention head.
@@ -674,8 +509,7 @@ class CopernicusFM(nn.Module):
         Returns:
             Output mini-batch.
         """
-        x = self.head_drop(x)
-        return x if pre_logits else self.head(x)
+        pass
 
     def forward(
         self,
@@ -707,17 +541,7 @@ class CopernicusFM(nn.Module):
         Returns:
             Output mini-batch.
         """
-        fx = self.forward_features(
-            x,
-            metadata,
-            wavelengths,
-            bandwidths,
-            language_embed,
-            input_mode,
-            kernel_size,
-        )
-        x = self.forward_head(fx)
-        return x
+        pass
 
 
 class CopernicusFM_Base_Weights(WeightsEnum):

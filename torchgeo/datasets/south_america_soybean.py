@@ -155,31 +155,4 @@ class SouthAmericaSoybean(RasterDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        mask = sample['mask'].squeeze()
-        ncols = 1
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            pred = sample['prediction'].squeeze()
-            ncols = 2
-
-        fig, axs = plt.subplots(
-            nrows=1, ncols=ncols, figsize=(ncols * 4, 4), squeeze=False
-        )
-
-        axs[0, 0].imshow(mask, interpolation='none')
-        axs[0, 0].axis('off')
-
-        if show_titles:
-            axs[0, 0].set_title('Mask')
-
-        if showing_predictions:
-            axs[0, 1].imshow(pred, interpolation='none')
-            axs[0, 1].axis('off')
-            if show_titles:
-                axs[0, 1].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

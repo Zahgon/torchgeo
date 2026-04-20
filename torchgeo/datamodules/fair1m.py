@@ -39,10 +39,4 @@ class FAIR1MDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit']:
-            self.train_dataset = FAIR1M(split='train', **self.kwargs)
-        if stage in ['fit', 'validate']:
-            self.val_dataset = FAIR1M(split='val', **self.kwargs)
-        if stage in ['predict']:
-            # Test set labels are not publicly available
-            self.predict_dataset = FAIR1M(split='test', **self.kwargs)
+        pass

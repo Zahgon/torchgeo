@@ -57,20 +57,7 @@ class ConvLSTMCell(nn.Module):
         Returns:
             A tuple containing the next hidden and cell states.
         """
-        h_cur, c_cur = cur_state
-        combined = torch.cat([input_tensor, h_cur], dim=1)
-        combined_conv = self.conv(combined)
-        cc_i, cc_f, cc_o, cc_g = torch.split(combined_conv, self.hidden_dim, dim=1)
-
-        i = torch.sigmoid(cc_i)
-        f = torch.sigmoid(cc_f)
-        o = torch.sigmoid(cc_o)
-        g = torch.tanh(cc_g)
-
-        c_next = f * c_cur + i * g
-        h_next = o * torch.tanh(c_next)
-
-        return h_next, c_next
+        pass
 
     def init_hidden(
         self, batch_size: int, image_size: tuple[int, int]
@@ -84,12 +71,7 @@ class ConvLSTMCell(nn.Module):
         Returns:
             A tuple of tensors for the initial hidden and cell states.
         """
-        height, width = image_size
-        device = self.conv.weight.device
-        return (
-            torch.zeros(batch_size, self.hidden_dim, height, width, device=device),
-            torch.zeros(batch_size, self.hidden_dim, height, width, device=device),
-        )
+        pass
 
 
 class ConvLSTM(nn.Module):
@@ -186,40 +168,7 @@ class ConvLSTM(nn.Module):
         Returns:
             A tuple containing layer_output_list and last_state_list.
         """
-        if not self.batch_first:
-            input_tensor = input_tensor.permute(1, 0, 2, 3, 4)
-
-        b, _, _, h, w = input_tensor.size()
-
-        if hidden_state is None:
-            hidden_state = self._init_hidden(batch_size=b, image_size=(h, w))
-
-        layer_output_list = []
-        last_state_list = []
-        seq_len = input_tensor.size(1)
-        cur_layer_input = input_tensor
-
-        for layer_idx in range(self.num_layers):
-            h_state, c_state = hidden_state[layer_idx]
-            output_inner = []
-            for t in range(seq_len):
-                h_state, c_state = self.cell_list[layer_idx](
-                    input_tensor=cur_layer_input[:, t, :, :, :],
-                    cur_state=(h_state, c_state),
-                )
-                output_inner.append(h_state)
-
-            layer_output = torch.stack(output_inner, dim=1)
-            cur_layer_input = layer_output
-
-            layer_output_list.append(layer_output)
-            last_state_list.append((h_state, c_state))
-
-        if not self.return_all_layers:
-            layer_output_list = layer_output_list[-1:]
-            last_state_list = last_state_list[-1:]
-
-        return layer_output_list, last_state_list
+        pass
 
     def _init_hidden(
         self, batch_size: int, image_size: tuple[int, int]
@@ -234,8 +183,4 @@ class ConvLSTM(nn.Module):
             A list of tuples, where each tuple contains the hidden state and cell state
             tensors for a layer. Each tensor has shape (batch_size, hidden_dim, height, width).
         """
-        init_states = []
-        for i in range(self.num_layers):
-            cell = cast(ConvLSTMCell, self.cell_list[i])
-            init_states.append(cell.init_hidden(batch_size, image_size))
-        return init_states
+        pass

@@ -144,35 +144,7 @@ class LandCoverAIBase(Dataset[Sample], abc.ABC):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        image = np.rollaxis(sample['image'].numpy().astype('uint8').squeeze(), 0, 3)
-        mask = sample['mask'].numpy().astype('uint8').squeeze()
-
-        num_panels = 2
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            predictions = sample['prediction'].numpy()
-            num_panels += 1
-
-        fig, axs = plt.subplots(1, num_panels, figsize=(num_panels * 4, 5))
-        axs[0].imshow(image)
-        axs[0].axis('off')
-        axs[1].imshow(mask, vmin=0, vmax=4, cmap=self._lc_cmap, interpolation='none')
-        axs[1].axis('off')
-        if show_titles:
-            axs[0].set_title('Image')
-            axs[1].set_title('Mask')
-
-        if showing_predictions:
-            axs[2].imshow(
-                predictions, vmin=0, vmax=4, cmap=self._lc_cmap, interpolation='none'
-            )
-            axs[2].axis('off')
-            if show_titles:
-                axs[2].set_title('Predictions')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass
 
 
 class LandCoverAIGeo(LandCoverAIBase, RasterDataset):

@@ -116,27 +116,4 @@ class INaturalist(GeoDataset):
 
         .. versionadded:: 0.8
         """
-        fig, ax = plt.subplots(figsize=(10, 8))
-        ax.grid(ls='--')
-
-        # Extract coordinates
-        keypoints = sample['keypoints']
-        x = keypoints[:, 0]
-        y = keypoints[:, 1]
-
-        # Plot the points
-        ax.scatter(x, y)
-
-        # Set labels
-        ax.set_xlabel('Longitude')
-        ax.set_ylabel('Latitude')
-
-        # Add titles if requested
-        if show_titles:
-            ax.set_title('iNaturalist Dataset Plot')
-
-        if suptitle is not None:
-            fig.suptitle(suptitle)
-
-        fig.tight_layout()
-        return fig
+        pass

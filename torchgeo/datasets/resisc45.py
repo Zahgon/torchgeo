@@ -142,7 +142,7 @@ class RESISC45(NonGeoClassificationDataset):
                 valid_fns.add(fn.strip())
 
         def is_in_split(x: Path) -> bool:
-            return os.path.basename(x) in valid_fns
+            pass
 
         super().__init__(
             root=os.path.join(root, self.directory),
@@ -207,24 +207,4 @@ class RESISC45(NonGeoClassificationDataset):
 
         .. versionadded:: 0.2
         """
-        image = np.rollaxis(sample['image'].numpy(), 0, 3)
-        label = cast(int, sample['label'].item())
-        label_class = self.classes[label]
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction = cast(int, sample['prediction'].item())
-            prediction_class = self.classes[prediction]
-
-        fig, ax = plt.subplots(figsize=(4, 4))
-        ax.imshow(image)
-        ax.axis('off')
-        if show_titles:
-            title = f'Label: {label_class}'
-            if showing_predictions:
-                title += f'\nPrediction: {prediction_class}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass

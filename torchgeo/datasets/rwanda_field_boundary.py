@@ -174,40 +174,4 @@ class RwandaFieldBoundary(NonGeoDataset):
         Raises:
             RGBBandsMissingError: If *bands* does not include all RGB bands.
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        ncols = 1
-        for key in ('mask', 'prediction'):
-            if key in sample:
-                ncols += 1
-
-        fig, axs = plt.subplots(ncols=ncols, squeeze=False)
-
-        image = torch.clamp(sample['image'][time_step, rgb_indices] / 2000, 0, 1)
-        image = rearrange(image, 'c h w -> h w c')
-        axs[0, 0].imshow(image)
-        axs[0, 0].axis('off')
-        if show_titles:
-            axs[0, 0].set_title(f't={time_step}')
-
-        if 'mask' in sample:
-            axs[0, 1].imshow(sample['mask'])
-            axs[0, 1].axis('off')
-            if show_titles:
-                axs[0, 1].set_title('Mask')
-
-        if 'prediction' in sample:
-            axs[0, 2].imshow(sample['prediction'])
-            axs[0, 2].axis('off')
-            if show_titles:
-                axs[0, 2].set_title('Prediction')
-
-        if suptitle is not None:
-            fig.suptitle(suptitle)
-
-        return fig
+        pass

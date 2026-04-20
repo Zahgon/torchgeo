@@ -67,19 +67,7 @@ class _PixelTimeSeriesNormalize(nn.Module):
         Returns:
             Normalized tensor with the same shape as input.
         """
-        assert tensor.ndim in [2, 3], (
-            'Input must be a 2D (time, channels) or 3D (batch, time, channels) tensor'
-        )
-        x: torch.Tensor
-        if tensor.ndim == 2:
-            x = rearrange(tensor, 't c -> () c () t')
-            x = self.normalize(x)
-            x = rearrange(x, '() c () t -> t c')
-        else:
-            x = rearrange(tensor, 'b t c -> b c () t')
-            x = self.normalize(x)
-            x = rearrange(x, 'b c () t -> b t c')
-        return x
+        pass
 
 
 _tessera_transforms = torch.nn.Sequential(
@@ -115,10 +103,7 @@ class TemporalAwarePooling(nn.Module):
         Returns:
             Pooled tensor of shape (B, input_dim).
         """
-        x_context, _ = self.temporal_context(x)
-        w = torch.softmax(self.query(x_context), dim=1)
-        output: Tensor = (w * x).sum(dim=1)
-        return output
+        pass
 
 
 class TemporalPositionalEncoder(nn.Module):
@@ -142,16 +127,7 @@ class TemporalPositionalEncoder(nn.Module):
         Returns:
             Positional encoding tensor of shape (B, T, d_model).
         """
-        position = doy.unsqueeze(-1).float()
-        div_term = torch.exp(
-            torch.arange(0, self.d_model, 2, dtype=torch.float, device=doy.device)
-            * -(torch.log(torch.tensor(10000.0)) / self.d_model)
-        )
-
-        pe = torch.zeros(doy.shape[0], doy.shape[1], self.d_model, device=doy.device)
-        pe[:, :, 0::2] = torch.sin(position * div_term)
-        pe[:, :, 1::2] = torch.cos(position * div_term)
-        return pe
+        pass
 
 
 class TransformerEncoder(nn.Module):
@@ -210,16 +186,7 @@ class TransformerEncoder(nn.Module):
         Returns:
             Encoded tensor of shape (B, latent_dim * 4).
         """
-        bands = x[:, :, :-1]
-        doy = x[:, :, -1]
-
-        bands_embedded = self.embedding(bands)
-        temporal_encoding = self.temporal_encoder(doy)
-
-        x = bands_embedded + temporal_encoding
-        x = self.transformer_encoder(x)
-        output: Tensor = self.attn_pool(x)
-        return output
+        pass
 
 
 class Tessera(nn.Module):
@@ -278,13 +245,7 @@ class Tessera(nn.Module):
         Raises:
             AssertionError: If input does not have 14 channels.
         """
-        assert x.shape[-1] == 14, f'Expected 14 channels, got {x.shape[-1]}'
-        s2_x, s1_x = x[..., :11], x[..., 11:]
-        s2_feat = self.s2_backbone(s2_x)
-        s1_feat = self.s1_backbone(s1_x)
-        fused = torch.cat([s2_feat, s1_feat], dim=-1)
-        output: Tensor = self.dim_reducer(fused)
-        return output
+        pass
 
 
 class Tessera_Weights(WeightsEnum):

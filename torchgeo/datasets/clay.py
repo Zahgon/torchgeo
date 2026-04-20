@@ -99,15 +99,4 @@ class ClayEmbeddings(NonGeoDataset):
         Returns:
             A matplotlib Figure with the rendered sample.
         """
-        fig, ax = plt.subplots()
-        ax.plot(sample['embedding'])
-
-        if show_titles:
-            x = sample['x'].item()
-            y = sample['y'].item()
-            if 't' in sample:
-                t = pd.Timestamp.fromtimestamp(sample['t'].item())
-                ax.set_title(rf'{y:0.3f}°N, {x:0.3f}°W, {t}')
-
-        fig.tight_layout()
-        return fig
+        pass

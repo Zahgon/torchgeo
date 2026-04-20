@@ -62,25 +62,4 @@ class TesseraEmbeddings(RasterDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        _, h, w = sample['image'].shape
-        A = einops.rearrange(sample['image'], 'c h w -> (h w) c')
-
-        # Use PCA to project embeddings from 128D to 3D space
-        _, _, V = torch.pca_lowrank(A, q=3)
-        B = A @ V
-
-        B -= B.min(dim=0, keepdim=True)[0]
-        B /= B.max(dim=0, keepdim=True)[0]
-        image = einops.rearrange(B, '(h w) c -> h w c', h=h, w=w)
-
-        fig, ax = plt.subplots()
-        ax.imshow(image)
-        ax.axis('off')
-
-        if show_titles:
-            ax.set_title('Embedding')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

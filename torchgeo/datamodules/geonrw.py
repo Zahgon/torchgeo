@@ -57,13 +57,4 @@ class GeoNRWDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit', 'validate']:
-            dataset = GeoNRW(split='train', **self.kwargs)
-            city_paths = [os.path.dirname(path) for path in dataset.file_list]
-            train_indices, val_indices = group_shuffle_split(
-                city_paths, test_size=0.2, random_state=0
-            )
-            self.train_dataset = Subset(dataset, train_indices)
-            self.val_dataset = Subset(dataset, val_indices)
-        if stage in ['test']:
-            self.test_dataset = GeoNRW(split='test', **self.kwargs)
+        pass

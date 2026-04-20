@@ -217,9 +217,7 @@ class SimCLRTask(BaseTask):
         Returns:
             Output of the model and backbone.
         """
-        h: Tensor = self.backbone(x)  # shape of batch_size x num_features
-        z = self.projection_head(h)
-        return z, h
+        pass
 
     def training_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -237,40 +235,7 @@ class SimCLRTask(BaseTask):
         Raises:
             AssertionError: If channel dimensions are incorrect.
         """
-        x = batch['image']
-        batch_size = x.shape[0]
-
-        in_channels: int = self.hparams['in_channels']
-        assert x.size(1) == in_channels or x.size(1) == 2 * in_channels
-
-        if x.size(1) == in_channels:
-            x1 = x
-            x2 = x
-        else:
-            x1 = x[:, :in_channels]
-            x2 = x[:, in_channels:]
-
-        with torch.no_grad():
-            x1 = self.augmentations(x1)
-            x2 = self.augmentations(x2)
-
-        z1, h1 = self(x1)
-        z2, _ = self(x2)
-
-        loss: Tensor = self.criterion(z1, z2)
-
-        # Calculate the mean normalized standard deviation over features dimensions.
-        # If this is << 1 / sqrt(h1.shape[1]), then the model is not learning anything.
-        output = h1.detach()
-        output = F.normalize(output, dim=1)
-        output_std = torch.std(output, dim=0)
-        output_std = torch.mean(output_std, dim=0)
-        self.avg_output_std = 0.9 * self.avg_output_std + (1 - 0.9) * output_std.item()
-
-        self.log('train_ssl_std', self.avg_output_std, batch_size=batch_size)
-        self.log('train_loss', loss, batch_size=batch_size)
-
-        return loss
+        pass
 
     def validation_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -298,28 +263,4 @@ class SimCLRTask(BaseTask):
         Returns:
             Optimizer and learning rate scheduler.
         """
-        optimizer = LARS(
-            self.parameters(),
-            lr=self.hparams['lr'],
-            momentum=self.hparams['momentum'],
-            weight_decay=self.hparams['weight_decay'],
-        )
-        max_epochs = 200
-        if self.trainer and self.trainer.max_epochs:
-            max_epochs = self.trainer.max_epochs
-        if self.hparams['version'] == 1:
-            warmup_epochs = 10
-        else:
-            warmup_epochs = int(max_epochs * 0.05)
-        scheduler = SequentialLR(
-            optimizer,
-            schedulers=[
-                LinearLR(optimizer, total_iters=warmup_epochs),
-                CosineAnnealingLR(optimizer, T_max=max_epochs),
-            ],
-            milestones=[warmup_epochs],
-        )
-        return {
-            'optimizer': optimizer,
-            'lr_scheduler': {'scheduler': scheduler, 'monitor': self.monitor},
-        }
+        pass

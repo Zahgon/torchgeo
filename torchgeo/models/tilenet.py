@@ -82,11 +82,7 @@ class BasicBlock(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Forward pass."""
-        out = F.relu(self.bn1(self.conv1(x)))
-        out = F.relu(self.bn2(self.conv2(out)))
-        out = self.bn3(self.conv3(out))
-        out += self.shortcut(x)
-        return F.relu(out)
+        pass
 
 
 class TileNet(nn.Module):
@@ -145,14 +141,7 @@ class TileNet(nn.Module):
         Returns:
             Embedding tensor of shape (B, embedding_dim).
         """
-        x = F.relu(self.bn1(self.conv1(x)))
-        x = self.layer1(x)
-        x = self.layer2(x)
-        x = self.layer3(x)
-        x = self.layer4(x)
-        x = self.layer5(x)
-        x = F.avg_pool2d(x, 4)
-        return x.view(x.size(0), -1)
+        pass
 
 
 def tilenet(

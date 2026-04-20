@@ -360,39 +360,4 @@ class SpaceNet(NonGeoDataset, ABC):
 
         .. versionadded:: 0.2
         """
-        image = einops.rearrange(sample['image'][:3], 'c h w -> h w c')
-        image = quantile_normalization(image)
-
-        ncols = 1
-        show_mask = 'mask' in sample
-        show_predictions = 'prediction' in sample
-
-        if show_mask:
-            mask = sample['mask']
-            ncols += 1
-
-        if show_predictions:
-            prediction = sample['prediction']
-            ncols += 1
-
-        fig, axs = plt.subplots(ncols=ncols, squeeze=False, figsize=(ncols * 8, 8))
-        axs[0, 0].imshow(image)
-        axs[0, 0].axis('off')
-        if show_titles:
-            axs[0, 0].set_title('Image')
-
-        if show_mask:
-            axs[0, 1].imshow(mask, interpolation='none')
-            axs[0, 1].axis('off')
-            if show_titles:
-                axs[0, 1].set_title('Label')
-
-        if show_predictions:
-            axs[0, 2].imshow(prediction, interpolation='none')
-            axs[0, 2].axis('off')
-            if show_titles:
-                axs[0, 2].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass

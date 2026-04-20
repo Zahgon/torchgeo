@@ -177,19 +177,4 @@ class SkyScript(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        fig, ax = plt.subplots()
-
-        image = rearrange(sample['image'], 'c h w -> h w c') / 255
-        ax.imshow(image)
-        ax.axis('off')
-
-        if show_titles:
-            title = sample['caption']
-            if 'prediction' in sample:
-                title += '\n' + sample['prediction']
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

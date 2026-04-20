@@ -120,10 +120,7 @@ class SemanticSegmentationTask(ClassificationMixin, BaseTask):
         Returns:
             Output tensor of shape (B, num_classes, H, W).
         """
-        if x.ndim == 5:
-            x = rearrange(x, 'b t c h w -> b (t c) h w')
-        x = self.model(x)
-        return x
+        pass
 
     def configure_models(self) -> None:
         """Initialize the model."""
@@ -211,19 +208,7 @@ class SemanticSegmentationTask(ClassificationMixin, BaseTask):
         Returns:
             The loss tensor.
         """
-        x = batch['image']
-        y = batch['mask']
-        batch_size = x.shape[0]
-        y_hat = self(x).squeeze(1)
-        self.train_metrics(y_hat, y)
-
-        if self.hparams['loss'] == 'bce':
-            y = y.float()
-
-        loss: Tensor = self.criterion(y_hat, y)
-        self.log('train_loss', loss, batch_size=batch_size)
-
-        return loss
+        pass
 
     def validation_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -235,69 +220,7 @@ class SemanticSegmentationTask(ClassificationMixin, BaseTask):
             batch_idx: Integer displaying index of this batch.
             dataloader_idx: Index of the current dataloader.
         """
-        x = batch['image']
-        y = batch['mask']
-        batch_size = x.shape[0]
-        y_hat = self(x).squeeze(1)
-        self.val_metrics(y_hat, y)
-
-        if self.hparams['loss'] == 'bce':
-            y = y.float()
-
-        loss = self.criterion(y_hat, y)
-        self.log('val_loss', loss, batch_size=batch_size)
-
-        if (
-            batch_idx < 10
-            and hasattr(self.trainer, 'datamodule')
-            and isinstance(self.trainer.datamodule, BaseDataModule)
-            and self.logger
-            and hasattr(self.logger, 'experiment')
-            and hasattr(self.logger.experiment, 'add_figure')
-        ):
-            datamodule = self.trainer.datamodule
-            if batch['image'].ndim == 5:
-                _, T, C, _, _ = batch['image'].shape
-                batch['image'] = rearrange(batch['image'], 'b t c h w -> b (t c) h w')
-
-                aug = K.AugmentationSequential(
-                    K.Denormalize(datamodule.mean, datamodule.std),
-                    data_keys=None,
-                    keepdim=True,
-                )
-                batch = aug(batch)
-                batch['image'] = rearrange(
-                    batch['image'], 'b (t c) h w -> b t c h w', t=T, c=C
-                )
-            else:
-                aug = K.AugmentationSequential(
-                    K.Denormalize(datamodule.mean, datamodule.std),
-                    data_keys=None,
-                    keepdim=True,
-                )
-                batch = aug(batch)
-            match self.hparams['task']:
-                case 'binary' | 'multilabel':
-                    batch['prediction'] = (y_hat.sigmoid() >= 0.5).long()
-                case 'multiclass':
-                    batch['prediction'] = y_hat.argmax(dim=1)
-
-            for key in ['image', 'mask', 'prediction']:
-                batch[key] = batch[key].cpu()
-            sample = unbind_samples(batch)[0]
-
-            fig: Figure | None = None
-            try:
-                fig = datamodule.plot(sample)
-            except RGBBandsMissingError:
-                pass
-
-            if fig:
-                summary_writer = self.logger.experiment
-                summary_writer.add_figure(
-                    f'image/{batch_idx}', fig, global_step=self.global_step
-                )  # ty: ignore[call-non-callable]
-                plt.close()
+        pass
 
     def test_step(self, batch: Sample, batch_idx: int, dataloader_idx: int = 0) -> None:
         """Compute the test loss and additional metrics.
@@ -307,17 +230,7 @@ class SemanticSegmentationTask(ClassificationMixin, BaseTask):
             batch_idx: Integer displaying index of this batch.
             dataloader_idx: Index of the current dataloader.
         """
-        x = batch['image']
-        y = batch['mask']
-        batch_size = x.shape[0]
-        y_hat = self(x).squeeze(1)
-        self.test_metrics(y_hat, y)
-
-        if self.hparams['loss'] == 'bce':
-            y = y.float()
-
-        loss = self.criterion(y_hat, y)
-        self.log('test_loss', loss, batch_size=batch_size)
+        pass
 
     def predict_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -336,17 +249,4 @@ class SemanticSegmentationTask(ClassificationMixin, BaseTask):
            Changed return type from Tensor to dict with probabilities, bounds,
            and transform keys.
         """
-        x = batch['image']
-        y_hat: Tensor = self(x)
-
-        match self.hparams['task']:
-            case 'binary' | 'multilabel':
-                y_hat = y_hat.sigmoid()
-            case 'multiclass':
-                y_hat = y_hat.softmax(dim=1)
-
-        return {
-            'probabilities': y_hat,
-            'bounds': batch.get('bounds'),
-            'transform': batch.get('transform'),
-        }
+        pass

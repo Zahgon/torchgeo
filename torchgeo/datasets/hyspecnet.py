@@ -207,22 +207,4 @@ class HySpecNet11k(NonGeoDataset):
         Raises:
             RGBBandsMissingError: If *bands* does not include all RGB bands.
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        image = sample['image'][rgb_indices]
-        image = rearrange(image, 'c h w -> h w c')
-        image = quantile_normalization(image)
-
-        fig, ax = plt.subplots()
-        ax.imshow(image)
-        ax.axis('off')
-
-        if suptitle:
-            fig.suptitle(suptitle)
-
-        return fig
+        pass

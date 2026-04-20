@@ -364,41 +364,4 @@ class BeninSmallHolderCashews(NonGeoDataset):
 
         .. versionadded:: 0.2
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        image = np.rollaxis(sample['image'][time_step, rgb_indices].numpy(), 0, 3)
-        image = np.clip(image / 3000, 0, 1)
-        mask = sample['mask'].numpy()
-
-        num_panels = 2
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            predictions = sample['prediction'].numpy()
-            num_panels += 1
-
-        fig, axs = plt.subplots(ncols=num_panels, figsize=(4 * num_panels, 4))
-
-        axs[0].imshow(image)
-        axs[0].axis('off')
-        if show_titles:
-            axs[0].set_title(f't={time_step}')
-
-        axs[1].imshow(mask, vmin=0, vmax=6, interpolation='none')
-        axs[1].axis('off')
-        if show_titles:
-            axs[1].set_title('Mask')
-
-        if showing_predictions:
-            axs[2].imshow(predictions, vmin=0, vmax=6, interpolation='none')
-            axs[2].axis('off')
-            if show_titles:
-                axs[2].set_title('Predictions')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass

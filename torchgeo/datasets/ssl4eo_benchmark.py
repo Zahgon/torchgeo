@@ -341,32 +341,4 @@ class SSL4EOLBenchmark(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        ncols = 2
-        image = sample['image'][self.rgb_indices[self.sensor]].permute(1, 2, 0)
-        image = image / 255
-
-        mask = sample['mask'].squeeze(0)
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            pred = sample['prediction'].squeeze(0)
-            ncols = 3
-
-        fig, ax = plt.subplots(ncols=ncols, figsize=(4 * ncols, 4))
-        ax[0].imshow(image)
-        ax[0].axis('off')
-        ax[1].imshow(self.ordinal_cmap[mask], interpolation='none')
-        ax[1].axis('off')
-        if show_titles:
-            ax[0].set_title('Image')
-            ax[1].set_title('Mask')
-
-        if showing_predictions:
-            ax[2].imshow(self.ordinal_cmap[pred], interpolation='none')
-            if show_titles:
-                ax[2].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

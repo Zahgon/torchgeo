@@ -54,22 +54,7 @@ class SpaceNetBaseDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit', 'validate', 'test']:
-            self.dataset = self.spacenet_ds_class(split='train', **self.kwargs)
-            generator = torch.Generator().manual_seed(0)
-            self.train_dataset, self.val_dataset, self.test_dataset = random_split(
-                self.dataset,
-                [
-                    1 - self.val_split_pct - self.test_split_pct,
-                    self.val_split_pct,
-                    self.test_split_pct,
-                ],
-                generator,
-            )
-
-        # test split in SpaceNet does not have labels
-        if stage in ['predict']:
-            self.predict_dataset = self.spacenet_ds_class(split='test', **self.kwargs)
+        pass
 
     def on_after_batch_transfer(self, batch: Sample, dataloader_idx: int) -> Sample:
         """Apply batch augmentations to the batch after it is transferred to the device.
@@ -81,13 +66,7 @@ class SpaceNetBaseDataModule(NonGeoDataModule):
         Returns:
             A batch of data.
         """
-        # We add 1 to the mask to map the current {background, building} labels to
-        # the values {1, 2}. This is necessary because we add 0 padding to the
-        # mask that we want to ignore in the loss function.
-        if 'mask' in batch:
-            batch['mask'] += 1
-
-        return super().on_after_batch_transfer(batch, dataloader_idx)
+        pass
 
 
 class SpaceNet1DataModule(SpaceNetBaseDataModule):

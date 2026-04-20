@@ -242,30 +242,4 @@ class SKIPPD(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        if self.task == 'nowcast':
-            image, label = sample['image'].permute(1, 2, 0), sample['label'].item()
-        else:
-            image, label = (
-                sample['image'].permute(1, 2, 0).reshape(64, 64, 3, 16)[:, :, :, -1],
-                sample['label'][-1].item(),
-            )
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction = sample['prediction'].item()
-
-        fig, ax = plt.subplots(1, 1, figsize=(10, 10))
-
-        ax.imshow(image / 255)
-        ax.axis('off')
-
-        if show_titles:
-            title = f'Label: {label:.3f}'
-            if showing_predictions:
-                title += f'\nPrediction: {prediction:.3f}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

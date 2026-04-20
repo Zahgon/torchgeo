@@ -387,32 +387,4 @@ class OpenBuildings(VectorDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        mask = sample['mask'].permute(1, 2, 0)
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            pred = sample['prediction'].permute(1, 2, 0)
-            ncols = 2
-        else:
-            ncols = 1
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(ncols * 4, 4))
-
-        if showing_predictions:
-            axs[0].imshow(mask)
-            axs[0].axis('off')
-            axs[1].imshow(pred)
-            axs[1].axis('off')
-            if show_titles:
-                axs[0].set_title('Mask')
-                axs[1].set_title('Prediction')
-        else:
-            axs.imshow(mask)
-            axs.axis('off')
-            if show_titles:
-                axs.set_title('Mask')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

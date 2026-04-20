@@ -61,12 +61,7 @@ class BaseTask(LightningModule, ABC):
         Returns:
             Optimizer and learning rate scheduler.
         """
-        optimizer = AdamW(self.parameters(), lr=self.hparams['lr'])
-        scheduler = ReduceLROnPlateau(optimizer, patience=self.hparams['patience'])
-        return {
-            'optimizer': optimizer,
-            'lr_scheduler': {'scheduler': scheduler, 'monitor': self.monitor},
-        }
+        pass
 
     def forward(self, *args: Any, **kwargs: Any) -> Any:
         """Forward pass of the model.
@@ -78,4 +73,4 @@ class BaseTask(LightningModule, ABC):
         Returns:
             Output of the model.
         """
-        return self.model(*args, **kwargs)
+        pass

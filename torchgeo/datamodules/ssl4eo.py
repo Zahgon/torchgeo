@@ -36,7 +36,7 @@ class SSL4EOLDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        self.dataset = SSL4EOL(**self.kwargs)
+        pass
 
 
 class SSL4EOS12DataModule(NonGeoDataModule):
@@ -68,4 +68,4 @@ class SSL4EOS12DataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        self.dataset = SSL4EOS12(**self.kwargs)
+        pass

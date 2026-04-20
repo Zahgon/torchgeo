@@ -268,40 +268,4 @@ class GlobBiomass(RasterDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        tensor = sample['mask']
-        mask = tensor[0, ...]
-        error_mask = tensor[1, ...]
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            pred = sample['prediction'][0, ...]
-            ncols = 3
-        else:
-            ncols = 2
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(ncols * 4, 4))
-
-        if showing_predictions:
-            axs[0].imshow(mask)
-            axs[0].axis('off')
-            axs[1].imshow(error_mask)
-            axs[1].axis('off')
-            axs[2].imshow(pred)
-            axs[2].axis('off')
-            if show_titles:
-                axs[0].set_title('Mask')
-                axs[1].set_title('Uncertainty Mask')
-                axs[2].set_title('Prediction')
-        else:
-            axs[0].imshow(mask)
-            axs[0].axis('off')
-            axs[1].imshow(error_mask)
-            axs[1].axis('off')
-            if show_titles:
-                axs[0].set_title('Mask')
-                axs[1].set_title('Uncertainty Mask')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

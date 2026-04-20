@@ -155,7 +155,7 @@ class EuroSAT(NonGeoClassificationDataset):
                 valid_fns.add(fn.strip().replace('.jpg', '.tif'))
 
         def is_in_split(x: Path) -> bool:
-            return os.path.basename(x) in valid_fns
+            pass
 
         super().__init__(
             root=os.path.join(root, self.base_dir),
@@ -247,37 +247,7 @@ class EuroSAT(NonGeoClassificationDataset):
 
         .. versionadded:: 0.2
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        image = np.take(sample['image'].numpy(), indices=rgb_indices, axis=0)
-        image = np.rollaxis(image, 0, 3)
-        image = np.clip(image / 3000, 0, 1)
-
-        label = cast(int, sample['label'].item())
-        label_class = self.classes[label]
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction = cast(int, sample['prediction'].item())
-            prediction_class = self.classes[prediction]
-
-        fig, ax = plt.subplots(figsize=(4, 4))
-        ax.imshow(image)
-        ax.axis('off')
-        if show_titles:
-            title = f'Label: {label_class}'
-            if showing_predictions:
-                title += f'\nPrediction: {prediction_class}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass
 
 
 class EuroSATSpatial(EuroSAT):

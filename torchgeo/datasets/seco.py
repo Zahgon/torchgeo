@@ -237,30 +237,4 @@ class SeasonalContrastS2(NonGeoDataset):
 
         .. versionadded:: 0.2
         """
-        if 'prediction' in sample:
-            raise ValueError("This dataset doesn't support plotting predictions")
-
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        fig, axes = plt.subplots(ncols=self.seasons, figsize=(20, 4))
-        if self.seasons == 1:
-            axes = [axes]
-
-        indices = torch.tensor(rgb_indices)
-        for i in range(self.seasons):
-            image = sample['image'][indices + i * len(self.bands)]
-            image = einops.rearrange(image, 'c h w -> h w c')
-            image = quantile_normalization(image, 0, 1)
-
-            axes[i].imshow(image)
-            axes[i].axis('off')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

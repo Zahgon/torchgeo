@@ -523,11 +523,7 @@ class BigEarthNet(NonGeoDataset):
         Returns:
             a list of class names corresponding to the input mask
         """
-        labels = []
-        for i, mask in enumerate(label_mask):
-            if mask:
-                labels.append(self.class_sets[self.num_classes][i])
-        return labels
+        pass
 
     def plot(
         self, sample: Sample, show_titles: bool = True, suptitle: str | None = None
@@ -544,35 +540,7 @@ class BigEarthNet(NonGeoDataset):
 
         .. versionadded:: 0.2
         """
-        if self.bands == 's2':
-            image = np.rollaxis(sample['image'][[3, 2, 1]].numpy(), 0, 3)
-            image = np.clip(image / 2000, 0, 1)
-        elif self.bands == 'all':
-            image = np.rollaxis(sample['image'][[5, 4, 3]].numpy(), 0, 3)
-            image = np.clip(image / 2000, 0, 1)
-        elif self.bands == 's1':
-            image = sample['image'][0].numpy()
-
-        label_mask = sample['label'].numpy().astype(np.bool_)
-        labels = self._onehot_labels_to_names(label_mask)
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction_mask = sample['prediction'].numpy().astype(np.bool_)
-            predictions = self._onehot_labels_to_names(prediction_mask)
-
-        fig, ax = plt.subplots(figsize=(4, 4))
-        ax.imshow(image)
-        ax.axis('off')
-        if show_titles:
-            title = f'Labels: {", ".join(labels)}'
-            if showing_predictions:
-                title += f'\nPredictions: {", ".join(predictions)}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-        return fig
+        pass
 
 
 class BigEarthNetV2(NonGeoDataset):
@@ -932,73 +900,4 @@ class BigEarthNetV2(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        fig, axes = plt.subplots(1, 2 if self.bands != 'all' else 3, figsize=(12, 4))
-
-        if self.bands in ['s2', 'all']:
-            s2_img = sample['image_s2' if self.bands == 'all' else 'image']
-            rgb = np.rollaxis(s2_img[[3, 2, 1]].numpy(), 0, 3)
-            axes[0].imshow(np.clip(rgb / 2000, 0, 1))
-            if show_titles:
-                axes[0].set_title('Sentinel-2 RGB')
-            axes[0].axis('off')
-
-        if self.bands in ['s1', 'all']:
-            idx = 0 if self.bands == 's1' else 1
-            s1_img = sample['image_s1' if self.bands == 'all' else 'image']
-            axes[idx].imshow(s1_img[0].numpy())
-            if show_titles:
-                axes[idx].set_title('Sentinel-1 VV')
-            axes[idx].axis('off')
-
-        # Handle mask plotting
-        mask_idx = 1 if self.bands != 'all' else 2
-        mask = sample['mask'][0].numpy()
-
-        # Get unique ordinal labels from mask
-        unique_labels = sorted(np.unique(mask))
-
-        # Map ordinal labels to class names and colors directly
-        colors = []
-        class_names = []
-        for label in unique_labels:
-            name = self.class_set[label]  # Get class name from ordinal index
-            colors.append(self.clc_colors[name])  # Get color for class name
-            class_names.append(name)
-
-        # Create custom colormap
-        cmap = ListedColormap(colors)
-        bounds = [*unique_labels, unique_labels[-1] + 1]
-        norm = BoundaryNorm(bounds, len(colors))
-
-        axes[mask_idx].imshow(mask, cmap=cmap, norm=norm)
-
-        # Add legend with class names
-        legend_elements = [Rectangle((0, 0), 1, 1, facecolor=color) for color in colors]
-        wrapped_names = [textwrap.fill(name, width=25) for name in class_names]
-        axes[mask_idx].legend(
-            legend_elements,
-            wrapped_names,
-            loc='center left',
-            bbox_to_anchor=(1, 0.5),
-            fontsize='x-small',
-        )
-        axes[mask_idx].axis('off')
-
-        if show_titles:
-            axes[mask_idx].set_title('Land Cover Map')
-
-        if 'label' in sample:
-            label_indices = sample['label'].nonzero().squeeze(1).tolist()
-            label_names = [self.class_set[idx] for idx in label_indices]
-            if suptitle:
-                suptitle = f'{suptitle}\nLabels: {", ".join(label_names)}'
-            else:
-                suptitle = f'Labels: {", ".join(label_names)}'
-
-        if suptitle:
-            plt.suptitle(suptitle)
-
-        # Adjust layout to prevent overlap
-        plt.tight_layout()
-
-        return fig
+        pass

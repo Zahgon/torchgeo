@@ -69,32 +69,7 @@ class SEN12MSDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit', 'validate']:
-            season_to_int = {'winter': 0, 'spring': 1000, 'summer': 2000, 'fall': 3000}
-
-            self.dataset = SEN12MS(split='train', **self.kwargs)
-
-            # A patch is a filename like:
-            #     "ROIs{num}_{season}_s2_{scene_id}_p{patch_id}.tif"
-            # This patch will belong to the scene that is uniquely identified by its
-            # (season, scene_id) tuple. Because the largest scene_id is 149, we can
-            # simply give each season a large number and representing a unique_scene_id
-            # as (season_id + scene_id).
-            scenes = []
-            for scene_fn in self.dataset.ids:
-                parts = scene_fn.split('_')
-                season_id = season_to_int[parts[1]]
-                scene_id = int(parts[3])
-                scenes.append(season_id + scene_id)
-
-            train_indices, val_indices = group_shuffle_split(
-                scenes, test_size=0.2, random_state=0
-            )
-
-            self.train_dataset = Subset(self.dataset, train_indices)
-            self.val_dataset = Subset(self.dataset, val_indices)
-        if stage in ['test']:
-            self.test_dataset = SEN12MS(split='test', **self.kwargs)
+        pass
 
     def on_after_batch_transfer(self, batch: Sample, dataloader_idx: int) -> Sample:
         """Apply batch augmentations to the batch after it is transferred to the device.
@@ -106,6 +81,4 @@ class SEN12MSDataModule(NonGeoDataModule):
         Returns:
             A batch of data.
         """
-        batch['mask'] = torch.take(self.DFC2020_CLASS_MAPPING, batch['mask'])
-
-        return super().on_after_batch_transfer(batch, dataloader_idx)
+        pass

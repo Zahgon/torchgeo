@@ -249,39 +249,4 @@ class EuroCrops(VectorDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        mask = sample['mask'].squeeze()
-        ncols = 1
-
-        showing_prediction = 'prediction' in sample
-        if showing_prediction:
-            pred = sample['prediction'].squeeze()
-            ncols = 2
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(4, 4))
-
-        def apply_cmap(tensor: Tensor) -> Tensor:
-            """Color 0 as black, while applying default color map for the class indices."""
-            array = tensor.numpy()
-            cmap = plt.get_cmap('viridis')
-            image = cmap(array / len(self.class_map))
-            image[array == 0] = 0
-            return torch.from_numpy(image)
-
-        if showing_prediction:
-            axs[0].imshow(apply_cmap(mask), interpolation='none')
-            axs[0].axis('off')
-            axs[1].imshow(apply_cmap(pred), interpolation='none')
-            axs[1].axis('off')
-            if show_titles:
-                axs[0].set_title('Mask')
-                axs[1].set_title('Prediction')
-        else:
-            axs.imshow(apply_cmap(mask), interpolation='none')
-            axs.axis('off')
-            if show_titles:
-                axs.set_title('Mask')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

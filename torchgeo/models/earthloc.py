@@ -65,8 +65,7 @@ class FeatureMixerLayer(nn.Module):
         Returns:
             Output tensor after applying the feature mixer.
         """
-        x = x + self.mix(x)
-        return x
+        pass
 
 
 class MixVPR(nn.Module):
@@ -130,15 +129,7 @@ class MixVPR(nn.Module):
         Returns:
             Output feature descriptor tensor of shape (b, d).
         """
-        x = rearrange(x, 'b c h w -> b c (h w)')
-        x = self.mix(x)
-        x = rearrange(x, 'b c d -> b d c')
-        x = self.channel_proj(x)
-        x = rearrange(x, 'b d c -> b c d')
-        x = self.row_proj(x)
-        x = rearrange(x, 'b c d -> b (c d)')
-        x = F.normalize(x, p=2, dim=1)
-        return x
+        pass
 
 
 class EarthLoc(nn.Module):
@@ -202,11 +193,7 @@ class EarthLoc(nn.Module):
         Returns:
             Output feature descriptor tensor of shape (b, desc_dim).
         """
-        x = self.backbone(x)
-        x = self.aggregator(x)
-        x = self.fc(x)
-        x = F.normalize(x, p=2, dim=-1)
-        return x
+        pass
 
 
 class EarthLoc_Weights(WeightsEnum):

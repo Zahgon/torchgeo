@@ -210,71 +210,7 @@ class ChangeDetectionTask(ClassificationMixin, BaseTask):
         Returns:
             The loss tensor.
         """
-        model: str = self.hparams['model']
-        x = batch['image']
-        y = batch['mask']
-
-        if not model.startswith('fcsiam') and model != 'changevit':
-            x = rearrange(x, 'b t c h w -> b (t c) h w')
-
-        if self.hparams['task'] == 'multiclass':
-            y = y.squeeze(1)
-            y = y.long()
-
-        y_hat = self(x)
-
-        if self.hparams['loss'] == 'bce':
-            y = y.float()
-
-        # Compute the loss
-        loss: Tensor = self.criterion(y_hat, y)
-        self.log(f'{stage}_loss', loss)
-
-        # Retrieve the correct metrics based on the stage
-        metrics = getattr(self, f'{stage}_metrics', None)
-        if metrics:
-            metrics(y_hat, y)
-
-        if stage == 'val':
-            if (
-                batch_idx < 10
-                and hasattr(self.trainer, 'datamodule')
-                and isinstance(self.trainer.datamodule, BaseDataModule)
-                and self.logger
-                and hasattr(self.logger, 'experiment')
-                and hasattr(self.logger.experiment, 'add_figure')
-            ):
-                datamodule = self.trainer.datamodule
-                aug = K.AugmentationSequential(
-                    K.VideoSequential(K.Denormalize(datamodule.mean, datamodule.std)),
-                    data_keys=None,
-                    keepdim=True,
-                )
-                batch = aug(batch)
-                match self.hparams['task']:
-                    case 'binary' | 'multilabel':
-                        batch['prediction'] = (y_hat.sigmoid() >= 0.5).long()
-                    case 'multiclass':
-                        batch['prediction'] = y_hat.argmax(dim=1, keepdim=True)
-
-                for key in ['image', 'mask', 'prediction']:
-                    batch[key] = batch[key].cpu()
-                sample = unbind_samples(batch)[0]
-
-                fig: Figure | None = None
-                try:
-                    fig = datamodule.plot(sample)
-                except RGBBandsMissingError:
-                    pass
-
-                if fig:
-                    summary_writer = self.logger.experiment
-                    summary_writer.add_figure(
-                        f'image/{batch_idx}', fig, global_step=self.global_step
-                    )  # ty: ignore[call-non-callable]
-                    plt.close()
-
-        return loss
+        pass
 
     def training_step(self, batch: Sample, batch_idx: int) -> Tensor:
         """Compute the training loss and additional metrics.
@@ -286,8 +222,7 @@ class ChangeDetectionTask(ClassificationMixin, BaseTask):
         Returns:
             The loss tensor.
         """
-        loss = self._shared_step(batch, batch_idx, 'train')
-        return loss
+        pass
 
     def validation_step(self, batch: Sample, batch_idx: int) -> None:
         """Compute the validation loss and additional metrics.
@@ -296,7 +231,7 @@ class ChangeDetectionTask(ClassificationMixin, BaseTask):
             batch: The output of your DataLoader.
             batch_idx: Integer displaying index of this batch.
         """
-        self._shared_step(batch, batch_idx, 'val')
+        pass
 
     def test_step(self, batch: Sample, batch_idx: int) -> None:
         """Compute the test loss and additional metrics.
@@ -305,7 +240,7 @@ class ChangeDetectionTask(ClassificationMixin, BaseTask):
             batch: The output of your DataLoader.
             batch_idx: Integer displaying index of this batch.
         """
-        self._shared_step(batch, batch_idx, 'test')
+        pass
 
     def predict_step(
         self, batch: Sample, batch_idx: int, dataloader_idx: int = 0
@@ -320,17 +255,4 @@ class ChangeDetectionTask(ClassificationMixin, BaseTask):
         Returns:
             Output predicted probabilities.
         """
-        model: str = self.hparams['model']
-        x = batch['image']
-        if not model.startswith('fcsiam') and model != 'changevit':
-            x = rearrange(x, 'b t c h w -> b (t c) h w')
-
-        y_hat: Tensor = self(x)
-
-        match self.hparams['task']:
-            case 'binary' | 'multilabel':
-                y_hat = y_hat.sigmoid()
-            case 'multiclass':
-                y_hat = y_hat.softmax(dim=1)
-
-        return y_hat
+        pass

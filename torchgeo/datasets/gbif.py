@@ -124,28 +124,4 @@ class GBIF(GeoDataset):
 
         .. versionadded:: 0.8
         """
-        # Create figure and axis - using regular matplotlib axes
-        fig, ax = plt.subplots(figsize=(10, 8))
-        ax.grid(ls='--')
-
-        # Extract coordinates
-        keypoints = sample['keypoints']
-        x = keypoints[:, 0]
-        y = keypoints[:, 1]
-
-        # Plot the points
-        ax.scatter(x, y)
-
-        # Set labels
-        ax.set_xlabel('Longitude')
-        ax.set_ylabel('Latitude')
-
-        # Add titles if requested
-        if show_titles:
-            ax.set_title('GBIF Occurrence Locations by Date')
-
-        if suptitle is not None:
-            fig.suptitle(suptitle)
-
-        fig.tight_layout()
-        return fig
+        pass

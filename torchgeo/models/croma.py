@@ -123,33 +123,7 @@ class CROMA(nn.Module):
             x_sar: Input mini-batch of SAR images [B, 2, H, W].
             x_optical: Input mini-batch of optical images [B, 12, H, W].
         """
-        return_dict: dict[str, Tensor] = {}
-
-        if 'sar' in self.modalities and x_sar is not None:
-            sar_encodings = self.s1_encoder(imgs=x_sar, attn_bias=self.attn_bias)
-            sar_GAP = self.s1_GAP_FFN(sar_encodings.mean(dim=1))
-            return_dict['sar_encodings'] = sar_encodings
-            return_dict['sar_GAP'] = sar_GAP
-
-        if 'optical' in self.modalities and x_optical is not None:
-            optical_encodings = self.s2_encoder(
-                imgs=x_optical, attn_bias=self.attn_bias
-            )
-            optical_GAP = self.s2_GAP_FFN(optical_encodings.mean(dim=1))
-            return_dict['optical_encodings'] = optical_encodings
-            return_dict['optical_GAP'] = optical_GAP
-
-        if set(self.modalities) == {'sar', 'optical'}:
-            joint_encodings = self.joint_encoder(
-                x=sar_encodings,
-                context=optical_encodings,
-                relative_position_bias=self.attn_bias,
-            )
-            joint_GAP = joint_encodings.mean(dim=1)
-            return_dict['joint_encodings'] = joint_encodings
-            return_dict['joint_GAP'] = joint_GAP
-
-        return return_dict
+        pass
 
 
 def get_2dalibi(num_heads: int, num_patches: int) -> Tensor:
@@ -215,9 +189,7 @@ class FFN(nn.Module):
         Returns:
             Output tensor.
         """
-        x = self.input_norm(x)
-        x = self.net(x)
-        return x
+        pass
 
 
 class Attention(nn.Module):
@@ -252,22 +224,7 @@ class Attention(nn.Module):
         Returns:
             Output tensor.
         """
-        x = self.input_norm(x)
-        q, k, v = self.to_qkv(x).chunk(3, dim=-1)
-        q, k, v = map(
-            lambda t: rearrange(t, 'b n (h d) -> b h n d', h=self.num_heads), (q, k, v)
-        )
-
-        attention_scores = einsum('b h i d, b h j d -> b h i j', q, k) * self.scale
-        attention_scores = attention_scores + relative_position_bias
-
-        attn = attention_scores.softmax(dim=-1)
-        attn = self.dropout(attn)
-
-        x = einsum('b h i j, b h j d -> b h i d', attn, v)
-        x = rearrange(x, 'b h n d -> b n (h d)')
-        x = self.to_out(x)
-        return x
+        pass
 
 
 class CrossAttention(nn.Module):
@@ -311,27 +268,7 @@ class CrossAttention(nn.Module):
         Returns:
             Output tensor.
         """
-        x = self.input_norm(x)
-        context = self.input_norm(context)
-
-        q = self.to_q(x)
-        k = self.to_k(context)
-        v = self.to_v(context)
-
-        q, k, v = map(
-            lambda t: rearrange(t, 'b n (h d) -> b h n d', h=self.num_heads), (q, k, v)
-        )
-
-        attention_scores = einsum('b h i d, b h j d -> b h i j', q, k) * self.scale
-        attention_scores = attention_scores + relative_position_bias
-
-        attn = attention_scores.softmax(dim=-1)
-        attn = self.dropout(attn)
-
-        x = einsum('b h i j, b h j d -> b h i d', attn, v)
-        x = rearrange(x, 'b h n d -> b n (h d)')
-        x = self.to_out(x)
-        return x
+        pass
 
 
 class BaseTransformer(nn.Module):
@@ -381,12 +318,7 @@ class BaseTransformer(nn.Module):
             x: Input tensor.
             relative_position_bias: whether to use relative position bias.
         """
-        for self_attn, ffn in self.layers:  # ty: ignore[not-iterable]
-            x = self_attn(x, relative_position_bias) + x
-            x = ffn(x) + x
-
-        x = self.norm_out(x) if self.final_norm else x
-        return x
+        pass
 
 
 class BaseTransformerCrossAttn(nn.Module):
@@ -441,13 +373,7 @@ class BaseTransformerCrossAttn(nn.Module):
         Returns:
             Output tensor.
         """
-        for self_attn, cross_attn, ffn in self.layers:  # ty: ignore[not-iterable]
-            x = self_attn(x, relative_position_bias) + x
-            x = cross_attn(x, context, relative_position_bias) + x
-            x = ffn(x) + x
-
-        x = self.norm_out(x)
-        return x
+        pass
 
 
 class ViT(nn.Module):
@@ -484,17 +410,7 @@ class ViT(nn.Module):
         Returns:
             Output tensor.
         """
-        imgs = rearrange(
-            imgs,
-            'b c (h i) (w j) -> b (h w) (c i j)',
-            i=self.patch_size,
-            j=self.patch_size,
-        )
-        # imgs is shape -> (bsz, num_patches, self.channels*self.patch_size*self.patch_size)
-
-        imgs = self.linear_input(imgs)
-        imgs = self.transformer(imgs, relative_position_bias=attn_bias)
-        return imgs
+        pass
 
 
 class CROMABase_Weights(WeightsEnum):

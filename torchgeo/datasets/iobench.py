@@ -150,32 +150,4 @@ class IOBench(IntersectionDataset):
         Raises:
             RGBBandsMissingError: If *bands* does not include all RGB bands.
         """
-        rgb_indices = []
-        for band in self.landsat.rgb_bands:
-            if band in self.landsat.bands:
-                rgb_indices.append(self.landsat.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        image = sample['image'][rgb_indices].permute(1, 2, 0).float()
-        mask = sample['mask'].squeeze()
-
-        image = (image - image.min()) / (image.max() - image.min())
-        mask = self.cdl.ordinal_cmap[mask]
-
-        fig, axes = plt.subplots(1, 2, figsize=(8, 4))
-
-        axes[0].imshow(image)
-        axes[1].imshow(mask, interpolation='none')
-
-        axes[0].axis('off')
-        axes[1].axis('off')
-
-        if show_titles:
-            axes[0].set_title('Image')
-            axes[1].set_title('Mask')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

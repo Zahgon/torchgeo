@@ -147,41 +147,7 @@ class LEVIRCDBase(NonGeoDataset, abc.ABC):
 
         .. versionadded:: 0.2
         """
-        ncols = 3
-
-        image1 = sample['image'][0].permute(1, 2, 0)
-        image1 = quantile_normalization(image1)
-
-        image2 = sample['image'][1].permute(1, 2, 0)
-        image2 = quantile_normalization(image2)
-
-        if 'prediction' in sample:
-            ncols += 1
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(ncols * 5, 10))
-
-        axs[0].imshow(image1)
-        axs[0].axis('off')
-        axs[1].imshow(image2)
-        axs[1].axis('off')
-        axs[2].imshow(sample['mask'][0], cmap='gray', interpolation='none')
-        axs[2].axis('off')
-
-        if 'prediction' in sample:
-            axs[3].imshow(sample['prediction'][0], cmap='gray', interpolation='none')
-            axs[3].axis('off')
-            if show_titles:
-                axs[3].set_title('Prediction')
-
-        if show_titles:
-            axs[0].set_title('Image 1')
-            axs[1].set_title('Image 2')
-            axs[2].set_title('Mask')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass
 
     @abc.abstractmethod
     def _load_files(

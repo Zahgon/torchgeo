@@ -211,22 +211,4 @@ class So2SatDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if self.kwargs.get('version', '2') == '2':
-            if stage in ['fit']:
-                self.train_dataset = So2Sat(split='train', **self.kwargs)
-            if stage in ['fit', 'validate']:
-                self.val_dataset = So2Sat(split='validation', **self.kwargs)
-            if stage in ['test']:
-                self.test_dataset = So2Sat(split='test', **self.kwargs)
-        else:
-            if stage in ['fit', 'validate']:
-                dataset = So2Sat(split='train', **self.kwargs)
-                val_length = round(len(dataset) * self.val_split_pct)
-                train_length = len(dataset) - val_length
-                self.train_dataset, self.val_dataset = random_split(
-                    dataset,
-                    [train_length, val_length],
-                    generator=Generator().manual_seed(0),
-                )
-            if stage in ['test']:
-                self.test_dataset = So2Sat(split='test', **self.kwargs)
+        pass

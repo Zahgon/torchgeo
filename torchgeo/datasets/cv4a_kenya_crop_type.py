@@ -305,41 +305,4 @@ class CV4AKenyaCropType(NonGeoDataset):
 
         .. versionadded:: 0.2
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        if 'prediction' in sample:
-            prediction = sample['prediction']
-            ncols = 3
-        else:
-            ncols = 2
-
-        image, mask = sample['image'], sample['mask']
-
-        image = image[time_step, rgb_indices]
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(ncols * 5, 10))
-
-        axs[0].imshow(image.permute(1, 2, 0))
-        axs[0].axis('off')
-        axs[1].imshow(mask)
-        axs[1].axis('off')
-
-        if 'prediction' in sample:
-            axs[2].imshow(prediction)
-            axs[2].axis('off')
-            if show_titles:
-                axs[2].set_title('Prediction')
-
-        if show_titles:
-            axs[0].set_title('Image')
-            axs[1].set_title('Mask')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

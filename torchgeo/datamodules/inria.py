@@ -76,10 +76,4 @@ class InriaAerialImageLabelingDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        if stage in ['fit']:
-            self.train_dataset = InriaAerialImageLabeling(split='train', **self.kwargs)
-        if stage in ['fit', 'validate']:
-            self.val_dataset = InriaAerialImageLabeling(split='val', **self.kwargs)
-        if stage in ['predict']:
-            # Test set masks are not public, use for prediction instead
-            self.predict_dataset = InriaAerialImageLabeling(split='test', **self.kwargs)
+        pass

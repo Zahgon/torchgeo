@@ -249,46 +249,4 @@ class CaFFe(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        if 'prediction' in sample:
-            ncols = 4
-        else:
-            ncols = 3
-        fig, axs = plt.subplots(1, ncols, figsize=(15, 5))
-
-        axs[0].imshow(sample['image'].permute(1, 2, 0).numpy())
-        axs[0].axis('off')
-
-        axs[1].imshow(sample['mask_front'].numpy(), cmap='gray')
-        axs[1].axis('off')
-
-        unique_classes = np.unique(sample['mask_zones'].numpy())
-        axs[2].imshow(sample['mask_zones'].numpy(), cmap=self.zone_cmap)
-        axs[2].axis('off')
-
-        handles = [
-            mpatches.Patch(
-                color=self.zone_cmap(ordinal),
-                label='\n'.join(
-                    textwrap.wrap(self.px_class_values_zones[px_class], width=10)
-                ),
-            )
-            for ordinal, px_class in enumerate(self.px_class_values_zones.keys())
-            if ordinal in unique_classes
-        ]
-        axs[2].legend(handles=handles, loc='upper right', bbox_to_anchor=(1.4, 1))
-
-        if show_titles:
-            axs[0].set_title('Image')
-            axs[1].set_title('Front Mask')
-            axs[2].set_title('Zone Mask')
-
-        if 'prediction' in sample:
-            axs[3].imshow(sample['prediction'].numpy(), cmap='gray')
-            axs[3].axis('off')
-            if show_titles:
-                axs[3].set_title('Prediction')
-
-        if suptitle:
-            fig.suptitle(suptitle)
-
-        return fig
+        pass

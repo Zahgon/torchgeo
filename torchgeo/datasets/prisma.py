@@ -88,19 +88,4 @@ class PRISMA(RasterDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        # RGB band indices based on https://doi.org/10.3390/rs14164080
-        rgb_indices = [34, 23, 11]
-        image = sample['image'][rgb_indices].permute(1, 2, 0).float()
-        image = quantile_normalization(image)
-
-        fig, ax = plt.subplots(1, 1, figsize=(4, 4))
-        ax.imshow(image)
-        ax.axis('off')
-
-        if show_titles:
-            ax.set_title('Image')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

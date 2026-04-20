@@ -112,15 +112,12 @@ class ClassificationMixin(LightningModule):
 
     def on_train_epoch_end(self) -> None:
         """Log train metrics."""
-        self.log_dict(self.train_metrics.compute())
-        self.train_metrics.reset()
+        pass
 
     def on_validation_epoch_end(self) -> None:
         """Log validation metrics."""
-        self.log_dict(self.val_metrics.compute())
-        self.val_metrics.reset()
+        pass
 
     def on_test_epoch_end(self) -> None:
         """Log test metrics."""
-        self.log_dict(self.test_metrics.compute())
-        self.test_metrics.reset()
+        pass

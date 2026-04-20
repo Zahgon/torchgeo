@@ -55,12 +55,7 @@ class AppendNormalizedDifferenceIndex(IntensityAugmentationBase2D):
         Returns:
             the augmented input
         """
-        band_a = input[..., flags['index_a'], :, :]
-        band_b = input[..., flags['index_b'], :, :]
-        ndi = (band_a - band_b) / (band_a + band_b + _EPSILON)
-        ndi = torch.unsqueeze(ndi, -3)
-        input = torch.cat((input, ndi), dim=-3)
-        return input
+        pass
 
 
 class AppendNBR(AppendNormalizedDifferenceIndex):
@@ -330,14 +325,7 @@ class AppendTriBandNormalizedDifferenceIndex(IntensityAugmentationBase2D):
         Returns:
             the augmented input
         """
-        band_a = input[..., flags['index_a'], :, :]
-        band_b = input[..., flags['index_b'], :, :]
-        band_c = input[..., flags['index_c'], :, :]
-        band_d = band_b + band_c
-        tbndi = (band_a - band_d) / (band_a + band_d + _EPSILON)
-        tbndi = torch.unsqueeze(tbndi, -3)
-        input = torch.cat((input, tbndi), dim=-3)
-        return input
+        pass
 
 
 class AppendGRNDVI(AppendTriBandNormalizedDifferenceIndex):

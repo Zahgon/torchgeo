@@ -268,25 +268,4 @@ class LoveDA(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        if self.split != 'test':
-            image, mask = sample['image'], sample['mask']
-            ncols = 2
-        else:
-            image = sample['image']
-            ncols = 1
-
-        fig, axs = plt.subplots(nrows=1, ncols=ncols, figsize=(ncols * 10, 10))
-
-        if self.split != 'test':
-            axs[0].imshow(image.permute(1, 2, 0))
-            axs[0].axis('off')
-            axs[1].imshow(mask)
-            axs[1].axis('off')
-        else:
-            axs.imshow(image.permute(1, 2, 0))
-            axs.axis('off')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

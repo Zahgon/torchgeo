@@ -268,42 +268,4 @@ class ZueriCrop(NonGeoDataset):
 
         .. versionadded:: 0.2
         """
-        rgb_indices = []
-        for band in self.rgb_bands:
-            if band in self.bands:
-                rgb_indices.append(self.bands.index(band))
-            else:
-                raise RGBBandsMissingError()
-
-        ncols = 2
-        image, mask = sample['image'][time_step, rgb_indices], sample['mask']
-
-        image = (quantile_normalization(image) * 255).byte()
-
-        mask = torch.argmax(mask, dim=0)
-
-        if 'prediction' in sample:
-            ncols += 1
-            preds = torch.argmax(sample['prediction'], dim=0)
-
-        fig, axs = plt.subplots(ncols=ncols, figsize=(10 * ncols, 10))
-
-        axs[0].imshow(image.permute(1, 2, 0))
-        axs[0].axis('off')
-        axs[1].imshow(mask)
-        axs[1].axis('off')
-
-        if show_titles:
-            axs[0].set_title('Image')
-            axs[1].set_title('Mask')
-
-        if 'prediction' in sample:
-            axs[2].imshow(preds)
-            axs[2].axis('off')
-            if show_titles:
-                axs[2].set_title('Prediction')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

@@ -180,38 +180,4 @@ class EmbeddedSeamlessData(RasterDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        vectors = sample['image']
-        _months, _channels, H, W = vectors.shape
-
-        # Compute valid mask: any non-zero pixel across channels
-        valid_mask = ~torch.isclose(
-            vectors, torch.tensor(0.0, device=vectors.device), atol=1e-6
-        )
-        valid_mask = (
-            valid_mask[:12].any(dim=1).any(dim=0)
-        )  # combine first 12 months, shape (H, W)
-
-        # Reduce channels to RGB using mean over selected channels
-        R = (vectors[:, 5].mean(dim=0) + 1) / 2  # normalize to [0,1]
-        G = (vectors[:, 1].mean(dim=0) + 1) / 2
-        B = (vectors[:, 2].mean(dim=0) + 1) / 2
-
-        # Clamp to [0,1] and convert to uint8
-        disp_img = torch.zeros(H, W, 4, dtype=torch.uint8, device='cpu')
-        disp_img[..., 0] = (R.clamp(0, 1) * 255).to(torch.uint8).cpu()
-        disp_img[..., 1] = (G.clamp(0, 1) * 255).to(torch.uint8).cpu()
-        disp_img[..., 2] = (B.clamp(0, 1) * 255).to(torch.uint8).cpu()
-        disp_img[..., 3] = valid_mask.to(torch.uint8) * 255  # alpha channel
-
-        # Plot
-        fig, ax = plt.subplots()
-        ax.imshow(disp_img.cpu().numpy())
-        ax.axis('off')
-
-        if show_titles:
-            ax.set_title('ESD Embedding Visualization')
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

@@ -223,19 +223,7 @@ class DigitalTyphoon(NonGeoDataset):
             Returns:
                 list of all possible subsequences of length k for a given typhoon id
             """
-            min_seq_id = df['seq_id'].min()
-            max_seq_id = df['seq_id'].max()
-
-            # generate possible subsquences of length k for group
-            subsequences = [
-                {'id': df['id'].iloc[0], 'seq_id': list(range(i, i + k))}
-                for i in range(min_seq_id, max_seq_id - k + 2)
-            ]
-            return [
-                subseq
-                for subseq in subsequences
-                if set(subseq['seq_id']).issubset(df['seq_id'])
-            ]
+            pass
 
         self.sample_sequences: list[_SampleSequenceDict] = [
             item
@@ -425,35 +413,4 @@ class DigitalTyphoon(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        image, label = sample['image'], sample['label']
-
-        image = quantile_normalization(image)
-        image = einops.rearrange(image, 'c h w -> h w c')
-
-        showing_predictions = 'prediction' in sample
-        if showing_predictions:
-            prediction = sample['prediction']
-
-        fig, ax = plt.subplots(1, 1, figsize=(10, 10))
-
-        ax.imshow(image)
-        ax.axis('off')
-
-        if show_titles:
-            title_dict = {
-                label_name: label[idx].item()
-                for idx, label_name in enumerate(self.targets)
-            }
-            title = f'Label: {title_dict}'
-            if showing_predictions:
-                title_dict = {
-                    label_name: prediction[idx].item()
-                    for idx, label_name in enumerate(self.targets)
-                }
-                title += f'\nPrediction: {title_dict}'
-            ax.set_title(title)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

@@ -347,45 +347,4 @@ class DIOR(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        image = sample['image'].permute((1, 2, 0)).numpy()
-        boxes = sample['bbox_xyxy'].numpy()
-        labels = sample['label'].numpy()
-
-        fig, axs = plt.subplots(ncols=1, figsize=(10, 10))
-
-        axs.imshow(image)
-        axs.axis('off')
-
-        cm = plt.get_cmap('gist_rainbow')
-
-        for box, label_idx in zip(boxes, labels):
-            color = cm(label_idx / len(self.classes))
-            label = self.classes[label_idx]
-
-            # Horizontal box: [xmin, ymin, xmax, ymax]
-            x1, y1, x2, y2 = box
-            rect = patches.Rectangle(
-                (x1, y1),
-                x2 - x1,
-                y2 - y1,
-                linewidth=2,
-                alpha=box_alpha,
-                linestyle='solid',
-                edgecolor=color,
-                facecolor='none',
-            )
-            axs.add_patch(rect)
-            # Add label above box
-            axs.text(
-                x1,
-                y1 - 5,
-                label,
-                color='white',
-                fontsize=8,
-                bbox=dict(facecolor=color, alpha=box_alpha),
-            )
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

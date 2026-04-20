@@ -128,19 +128,7 @@ class OSCDDataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        transforms = K.AugmentationSequential(
-            K.VideoSequential(K.RandomCrop(self.patch_size)),
-            data_keys=None,
-            keepdim=True,
-        )
-        if stage in ['fit', 'validate']:
-            self.dataset = OSCD(split='train', transforms=transforms, **self.kwargs)
-            generator = torch.Generator().manual_seed(0)
-            self.train_dataset, self.val_dataset = random_split(
-                self.dataset, [1 - self.val_split_pct, self.val_split_pct], generator
-            )
-        if stage in ['test']:
-            self.test_dataset = OSCD(split='test', transforms=transforms, **self.kwargs)
+        pass
 
 
 class OSCD100DataModule(NonGeoDataModule):
@@ -190,20 +178,4 @@ class OSCD100DataModule(NonGeoDataModule):
         Args:
             stage: Either 'fit', 'validate', 'test', or 'predict'.
         """
-        transforms = K.AugmentationSequential(
-            K.VideoSequential(K.RandomCrop(self.patch_size)),
-            data_keys=None,
-            keepdim=True,
-        )
-        if stage in ['fit']:
-            self.train_dataset = OSCD100(
-                split='train', transforms=transforms, **self.kwargs
-            )
-        if stage in ['fit', 'validate']:
-            self.val_dataset = OSCD100(
-                split='val', transforms=transforms, **self.kwargs
-            )
-        if stage in ['test']:
-            self.test_dataset = OSCD100(
-                split='test', transforms=transforms, **self.kwargs
-            )
+        pass

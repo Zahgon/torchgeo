@@ -244,21 +244,4 @@ class USAVars(NonGeoDataset):
         Returns:
             a matplotlib Figure with the rendered sample
         """
-        image = sample['image'][:3].numpy()  # get RGB inds
-        image = np.moveaxis(image, 0, 2)
-
-        fig, axs = plt.subplots(figsize=(10, 10))
-        axs.imshow(image)
-        axs.axis('off')
-
-        if show_labels:
-            labels = [(lab, val) for lab, val in sample.items() if lab != 'image']
-            label_string = ''
-            for lab, val in labels:
-                label_string += f'{lab}={round(val[0].item(), 2)} '
-            axs.set_title(label_string)
-
-        if suptitle is not None:
-            plt.suptitle(suptitle)
-
-        return fig
+        pass

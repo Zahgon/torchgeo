@@ -249,31 +249,7 @@ class TreeSatAI(NonGeoDataset):
         Returns:
             A matplotlib Figure with the rendered sample.
         """
-        fig, ax = plt.subplots(ncols=len(self.sensors), squeeze=False)
-
-        for i, sensor in enumerate(self.sensors):
-            image = sample[f'image_{sensor}']
-            bands = [self.all_bands[sensor].index(b) for b in self.rgb_bands[sensor]]
-            image = rearrange(image[bands], 'c h w -> h w c')
-            image = quantile_normalization(image)
-            ax[0, i].imshow(image)
-            ax[0, i].axis('off')
-
-            if show_titles:
-                ax[0, i].set_title(sensor)
-
-        if show_titles:
-            label = self._multilabel_to_string(sample['label'])
-            suptitle = f'Label: ({label})'
-
-            if 'prediction' in sample:
-                prediction = self._multilabel_to_string(sample['prediction'])
-                suptitle += f'\nPrediction: ({prediction})'
-
-            fig.suptitle(suptitle)
-
-        fig.tight_layout()
-        return fig
+        pass
 
     def _multilabel_to_string(self, multilabel: Tensor) -> str:
         """Convert a tensor of multilabel class probabilities to human readable format.
@@ -284,10 +260,4 @@ class TreeSatAI(NonGeoDataset):
         Returns:
             Class names and percentages sorted by percentage.
         """
-        labels: list[tuple[str, float]] = []
-        for i, pct in enumerate(multilabel):
-            if pct > 0.001:
-                labels.append((self.classes[i], pct))
-
-        labels.sort(key=lambda label: label[1], reverse=True)
-        return ', '.join([f'{genus}: {pct:.1%}' for genus, pct in labels])
+        pass

@@ -106,24 +106,7 @@ class LTAE(nn.Module):
         Returns:
             Output tensor of shape (batch_size, n_neurons[-1])
         """
-        x = self.inlayernorm(x)
-
-        if self.inconv is not None:
-            x = self.inconv(x.permute(0, 2, 1)).permute(0, 2, 1)
-
-        # Apply positional encoding
-        x = self.pos_encoder(x)
-
-        # Apply multi-head attention
-        # PyTorch's MultiheadAttention expects query, key, value
-        attention_output, _ = self.attention(x, x, x)
-
-        # Process through MLP
-        # Take the mean over the sequence dimension to get a fixed-size representation
-        mlp_input = attention_output.mean(dim=1)  # (batch_size, d_model)
-        output: Tensor = self.outlayernorm(self.dropout(self.mlp(mlp_input)))
-
-        return output
+        pass
 
 
 class PositionalEncoding(nn.Module):
@@ -156,7 +139,4 @@ class PositionalEncoding(nn.Module):
         Returns:
             Output tensor with positional encoding added
         """
-        # Get positional encoding up to the sequence length
-        pe = self.pe[:, : x.size(1)]  # ty: ignore[not-subscriptable]
-        output: Tensor = self.dropout(x + pe)
-        return output
+        pass
